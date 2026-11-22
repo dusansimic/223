@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package wasched.v1;
+
+import "buf/validate/validate.proto";
+
+service GroupService {
+  rpc SearchGroups(SearchGroupsRequest) returns (SearchGroupsResponse);
+}
+
+message Group {
+  string jid = 1;
+  string name = 2;
+  string community_jid = 3;
+  string community_name = 4;
+  bool is_announce = 5;
+  bool self_is_admin = 6;
+  int32 participant_count = 7;
+  // False when the group is announce-only and we are not an admin.
+  bool can_send = 8;
+}
+
+message SearchGroupsRequest {
+  string query = 1 [(buf.validate.field).string.max_len = 100];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 200
+  }];
+}
+
+message SearchGroupsResponse {
+  repeated Group groups = 1;
+}

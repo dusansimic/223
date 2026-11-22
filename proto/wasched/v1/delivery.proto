@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package wasched.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "wasched/v1/whatsapp.proto";
+
+service DeliveryService {
+  rpc ListDeliveries(ListDeliveriesRequest) returns (ListDeliveriesResponse);
+  rpc ListUpcoming(ListUpcomingRequest) returns (ListUpcomingResponse);
+  rpc RetryDelivery(RetryDeliveryRequest) returns (RetryDeliveryResponse);
+  rpc CancelDelivery(CancelDeliveryRequest) returns (CancelDeliveryResponse);
+  rpc GetDashboard(GetDashboardRequest) returns (GetDashboardResponse);
+}
+
+enum DeliveryStatus {
+  DELIVERY_STATUS_UNSPECIFIED = 0;
+  DELIVERY_STATUS_PENDING = 1;
+  DELIVERY_STATUS_SENDING = 2;
+  DELIVERY_STATUS_RETRY = 3;
+  DELIVERY_STATUS_SENT = 4;
+  DELIVERY_STATUS_FAILED = 5;
+  DELIVERY_STATUS_SKIPPED = 6;
+  DELIVERY_STATUS_CANCELED = 7;
+}
+
+message Delivery {
+  string id = 1;
+  string message_id = 2;
+  string message_title = 3;
+  string group_jid = 4;
+  string group_name = 5;
+  string community_name = 6;
+  google.protobuf.Timestamp scheduled_for = 7;
+  DeliveryStatus status = 8;
+  int32 attempts = 9;
+  optional string last_error = 10;
+  optional google.protobuf.Timestamp sent_at = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message UpcomingSend {
+  google.protobuf.Timestamp at = 1;
+  string message_id = 2;
+  string message_title = 3;
+  string target_id = 4;
+  string group_name = 5;
+  string community_name = 6;
+}
+
+message ListDeliveriesRequest {
+  optional string message_id = 1 [(buf.validate.field).string.min_len = 1];
+  repeated DeliveryStatus statuses = 2 [(buf.validate.field).repeated = {
+    max_items: 7
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+  // Filter on scheduled_for, [from, to).
+  optional google.protobuf.Timestamp from = 3;
+  optional google.protobuf.Timestamp to = 4;
+  int32 page_size = 5 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 200
+  }];
+  // Opaque cursor from a previous response; empty for the first page.
+  string page_token = 6 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListDeliveriesResponse {
+  repeated Delivery deliveries = 1;
+  // Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+message ListUpcomingRequest {
+  google.protobuf.Timestamp from = 1 [(buf.validate.field).required = true];
+  google.protobuf.Timestamp to = 2 [(buf.validate.field).required = true];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 500
+  }];
+}
+
+message ListUpcomingResponse {
+  repeated UpcomingSend upcoming = 1;
+}
+
+message RetryDeliveryRequest {
+  string id = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message RetryDeliveryResponse {
+  Delivery delivery = 1;
+}
+
+message CancelDeliveryRequest {
+  string id = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message CancelDeliveryResponse {
+  Delivery delivery = 1;
+}
+
+message GetDashboardRequest {}
+
+message GetDashboardResponse {
+  Account account = 1;
+  int32 sent_24h = 2;
+  int32 failed_24h = 3;
+  int32 skipped_24h = 4;
+  // Next 10 sends.
+  repeated UpcomingSend upcoming = 5;
+  repeated Delivery recent_failures = 6;
+}
