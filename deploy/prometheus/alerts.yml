@@ -1,0 +1,35 @@
+groups:
+  - name: wasched
+    rules:
+      - alert: WaschedDown
+        expr: up{job="wasched"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "wasched target is down" }
+      - alert: PlannerStalled
+        expr: time() - wasched_planner_last_success_timestamp_seconds > 120
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Planner has not completed a successful run for over 2 minutes" }
+      - alert: DeliveryBacklog
+        expr: wasched_delivery_oldest_due_age_seconds > 600
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Oldest due delivery has been waiting over 10 minutes" }
+      - alert: DeliveryFailures
+        expr: sum(increase(wasched_deliveries_total{result="failed"}[1h])) > 5
+        labels: { severity: warning }
+        annotations: { summary: "More than 5 deliveries failed in the last hour" }
+      - alert: SendLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(wasched_delivery_lag_seconds_bucket[30m]))) > 300
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "p95 delivery lag is above 5 minutes" }
+      - alert: WhatsAppBanned
+        expr: wasched_wa_accounts{status="banned"} > 0
+        labels: { severity: critical }
+        annotations: { summary: "A WhatsApp account is banned" }
+      - alert: WhatsAppLoggedOut
+        expr: increase(wasched_wa_events_total{event="logged_out"}[15m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "A WhatsApp account was logged out (unlinked from the phone)" }

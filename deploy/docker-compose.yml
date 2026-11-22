@@ -1,0 +1,86 @@
+name: wasched
+services:
+  app:
+    image: ghcr.io/<you>/wasched:${WASCHED_TAG:-latest}
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://wasched:${POSTGRES_PASSWORD}@db:5432/wasched?sslmode=disable
+      LISTEN_ADDR: ":8080"
+      COOKIE_SECURE: "true"
+      PUBLIC_ORIGIN: https://${APP_HOST}          # used by the Origin check
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES}          # e.g. 172.18.0.0/16 (proxy network subnet)
+      METRICS_ADDR: ":9090"                         # internal only, no Traefik labels for this port
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "/wasched", "healthcheck"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    # `internal` has no outbound internet (internal: true). The app still reaches
+    # WhatsApp servers because it is also attached to `proxy`, a normal bridge
+    # network with egress. Never remove it from `proxy`.
+    networks: [proxy, internal]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.wasched.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.wasched.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.wasched.tls=true
+      - traefik.http.routers.wasched.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+      - traefik.http.routers.wasched.middlewares=wasched-headers
+      - traefik.http.services.wasched.loadbalancer.server.port=8080
+      - traefik.http.middlewares.wasched-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.wasched-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.wasched-headers.headers.frameDeny=true
+      - traefik.http.middlewares.wasched-headers.headers.referrerPolicy=same-origin
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wasched
+      POSTGRES_DB: wasched
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wasched -d wasched"]
+      interval: 10s
+    networks: [internal]
+    labels: [traefik.enable=false]
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - promdata:/prometheus
+    networks: [proxy, internal]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.wasched-prom.rule=Host(`${PROM_HOST}`)
+      - traefik.http.routers.wasched-prom.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.wasched-prom.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+      - traefik.http.routers.wasched-prom.middlewares=wasched-prom-auth
+      - traefik.http.middlewares.wasched-prom-auth.basicauth.users=${PROM_BASIC_AUTH}
+      - traefik.http.services.wasched-prom.loadbalancer.server.port=9090
+
+  backup:                                          # nightly encrypted dump (see backup.sh)
+    image: wasched-backup:local
+    build: { context: ., dockerfile: backup.Dockerfile }
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup.sh"]          # pg_dump | age -r $BACKUP_AGE_RECIPIENT > /backups/…; keep 14
+    env_file: .env
+    volumes: [./backup.sh:/backup.sh:ro, ./backups:/backups]
+    networks: [internal]
+    labels: [traefik.enable=false]
+
+volumes: { pgdata: {}, promdata: {} }
+networks:
+  proxy:    { external: true, name: "${TRAEFIK_NETWORK}" }
+  internal: { internal: true }
