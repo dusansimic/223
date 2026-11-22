@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/pvolok/mprocs/master/schemas/mprocs.json
+procs:
+  db:
+    shell: "docker compose -f docker-compose.dev.yml up"
+    stop:
+      send-keys: ["<C-c>"]
+  backend:
+    shell: "go run ./cmd/wasched serve"
+    cwd: "backend"
+    env:
+      DATABASE_URL: "postgres://wasched:wasched@localhost:55432/wasched?sslmode=disable"
+      COOKIE_SECURE: "false"
+      LOG_FORMAT: "text"
+      LISTEN_ADDR: ":18080"
+      METRICS_ADDR: ":19090"
+      PUBLIC_ORIGIN: "http://localhost:5173"
+  frontend:
+    shell: "pnpm dev"
+    cwd: "frontend"

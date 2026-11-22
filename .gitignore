@@ -1,0 +1,11 @@
+node_modules
+dist
+backend/bin
+.env
+deploy/.env
+backups
+*.log
+# SPA embedded into the Go binary: only the placeholder is committed
+!backend/internal/web/dist/
+backend/internal/web/dist/*
+!backend/internal/web/dist/index.html

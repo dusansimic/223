@@ -1,0 +1,22 @@
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/dusan/wasched/backend/internal/gen
+  disable:
+    - module: buf.build/bufbuild/protovalidate
+    - module: buf.build/googleapis/googleapis
+plugins:
+  - remote: buf.build/protocolbuffers/go
+    out: backend/internal/gen
+    opt: paths=source_relative
+  - remote: buf.build/connectrpc/go
+    out: backend/internal/gen
+    opt: paths=source_relative
+  - remote: buf.build/bufbuild/es
+    out: frontend/src/gen
+    include_imports: true
+    opt:
+      - target=ts
