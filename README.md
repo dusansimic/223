@@ -1,6 +1,6 @@
 # wasched
 
-Multi-user web service for scheduling WhatsApp group messages. Each user links their own WhatsApp account (QR or phone code), writes messages with WhatsApp formatting, picks target groups and attaches one-off or recurring schedules. A planner turns schedules into deliveries and a rate-limited sender works through them. Full specification: [`docs/plan.html`](docs/plan.html).
+Multi-user web service for scheduling WhatsApp group messages. Each user links their own WhatsApp account (QR or phone code), writes messages with WhatsApp formatting, picks target groups and attaches one-off or recurring schedules. A planner turns schedules into deliveries and a rate-limited sender works through them.
 
 ## Features
 
@@ -151,7 +151,7 @@ For a restore into any other Postgres: `age -d -i key.txt file.dump.age | pg_res
 
 ## Metrics
 
-Prometheus metrics (prefix `wasched_`) are served on `METRICS_ADDR` (`/metrics`) from a dedicated registry. Highlights: `wasched_deliveries_total{result,reason}`, `wasched_send_duration_seconds`, `wasched_delivery_lag_seconds`, `wasched_delivery_queue{status}`, `wasched_delivery_oldest_due_age_seconds`, planner run counters and a last-success timestamp (dead-man switch), `wasched_wa_accounts{status}`, `wasched_wa_events_total`, RPC request/duration/stream metrics, login results, DB pool stats and domain gauges. Labels are bounded: no user, account, group or message identifiers and no raw error text. The full catalogue, the failure `reason` enum and the alert rules are in [`docs/plan.html`](docs/plan.html) section 12b (`#metrics`); alerts live in `deploy/prometheus/alerts.yml`.
+Prometheus metrics (prefix `wasched_`) are served on `METRICS_ADDR` (`/metrics`) from a dedicated registry. Highlights: `wasched_deliveries_total{result,reason}`, `wasched_send_duration_seconds`, `wasched_delivery_lag_seconds`, `wasched_delivery_queue{status}`, `wasched_delivery_oldest_due_age_seconds`, planner run counters and a last-success timestamp (dead-man switch), `wasched_wa_accounts{status}`, `wasched_wa_events_total`, RPC request/duration/stream metrics, login results, DB pool stats and domain gauges. Labels are bounded: no user, account, group or message identifiers and no raw error text. Metric definitions live in `backend/internal/metrics`, the failure `reason` classification in `backend/internal/sender/classify.go`, and alert rules in `deploy/prometheus/alerts.yml`.
 
 ## Project layout
 
@@ -175,7 +175,6 @@ frontend/
   e2e/                Playwright smoke test, global setup/teardown
 proto/wasched/v1/     protobuf API contracts
 deploy/               Dockerfile, compose stack, Prometheus config, backup service
-docs/plan.html        full specification
 mprocs.yaml           dev process runner
 docker-compose.dev.yml  dev Postgres (host port 55432)
 ```

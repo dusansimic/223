@@ -1,6 +1,5 @@
 // Package sender executes deliveries: one worker per connected account claims
-// pending rows, sends them with spacing and classifies failures. See
-// docs/plan.html section 7.
+// pending rows, sends them with spacing and classifies failures.
 package sender
 
 import (

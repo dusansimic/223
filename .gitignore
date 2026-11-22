@@ -9,3 +9,6 @@ backups
 !backend/internal/web/dist/
 backend/internal/web/dist/*
 !backend/internal/web/dist/index.html
+
+# planning docs (never commit)
+docs/

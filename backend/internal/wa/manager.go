@@ -1,5 +1,5 @@
 // Package wa manages WhatsApp (whatsmeow) accounts: pairing, connection
-// lifecycle, group sync and sending. See docs/plan.html section 8.
+// lifecycle, group sync and sending.
 package wa
 
 import (
