@@ -1,5 +1,7 @@
 # 223
 
+[![CI](https://github.com/dusansimic/223/actions/workflows/ci.yml/badge.svg)](https://github.com/dusansimic/223/actions/workflows/ci.yml)
+
 Multi-user web service for scheduling WhatsApp group messages. Each user links their own WhatsApp account (QR or phone code), writes messages with WhatsApp formatting, picks target groups and attaches one-off or recurring schedules. A planner turns schedules into deliveries and a rate-limited sender works through them.
 
 ## Features
@@ -99,7 +101,7 @@ All configuration is via environment variables.
 | `make fmt` | golangci-lint fmt and prettier. |
 | `make db-up` / `make db-down` | Start / stop the dev Postgres. |
 | `make e2e` | Start the dev DB and run the Playwright smoke test. |
-| `make docker-build` | Build the production image (`deploy/Dockerfile`). |
+| `make docker-build` | Build the production image locally (`deploy/Dockerfile`, tag `223:dev`). |
 | `make prom-check` | Validate Prometheus config and alert rules with `promtool`. |
 
 ## Testing
@@ -114,17 +116,45 @@ All configuration is via environment variables.
 
 | File | Purpose |
 | --- | --- |
-| `deploy/Dockerfile` | Multi-stage build (SPA, static Go binary with embedded SPA, distroless runtime). |
-| `deploy/docker-compose.yml` | `app`, `db`, `prometheus`, `backup`. |
-| `deploy/.env.example` | All variables the compose file needs. |
+| `deploy/Dockerfile` | Multi-stage build (SPA, static Go binary with embedded SPA, distroless runtime, `HEALTHCHECK`). Used by CI and `make docker-build`. |
+| `deploy/docker-compose.yml` | `app` (pulled from GHCR, no build) and `db`. |
+| `deploy/docker-compose.extras.yml` | Optional `prometheus` and `backup`. |
+| `deploy/.env.example` | All variables the compose files need. |
 | `deploy/prometheus/` | `prometheus.yml` and `alerts.yml`. |
 | `deploy/backup.sh`, `deploy/backup.Dockerfile` | Nightly encrypted `pg_dump`. |
 
+The app image is published to `ghcr.io/dusansimic/223` (multi-arch: `linux/amd64`, `linux/arm64`). The tag is chosen by `S223_TAG` in `.env` (default `stable`).
+
+| Tag | Points to |
+| --- | --- |
+| `stable` | Newest non-prerelease release. |
+| `latest` | Newest `main` build (pushed after CI passes). |
+| `sha-<7>` | A specific `main` commit. |
+| `X.Y.Z`, `X.Y` | Release `vX.Y.Z`; `X.Y` follows the newest patch. |
+| `X.Y.Z-rc.N` | Prerelease only; never moves `stable`. |
+
 ```sh
 cd deploy
-cp .env.example .env     # edit: APP_HOST, TRAEFIK_*, TRUSTED_PROXIES, POSTGRES_PASSWORD, ...
-docker compose up -d --build
+cp .env.example .env     # edit: S223_TAG, APP_HOST, TRAEFIK_*, TRUSTED_PROXIES, POSTGRES_PASSWORD, ...
+docker compose pull && docker compose up -d
 docker compose exec app /223 user create --username alice --admin   # first user
+```
+
+The first push to GHCR creates a private package. Make it public in the package settings for unauthenticated pulls, or run `docker login ghcr.io` on the host. To upgrade, `docker compose pull && docker compose up -d`; to pin a version set `S223_TAG=1.2.3`.
+
+Optional Prometheus and backups (needs `PROM_*` and `BACKUP_AGE_RECIPIENT` in `.env`):
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.extras.yml up -d
+```
+
+To run a locally built image instead of a published one:
+
+```sh
+make docker-build
+docker tag 223:dev ghcr.io/dusansimic/223:local
+# set S223_TAG=local in deploy/.env, then:
+docker compose up -d
 ```
 
 Notes:
@@ -139,23 +169,48 @@ Notes:
 
 ### Backup and restore
 
-The `backup` service writes `/backups/223-YYYYmmdd-HHMM.dump.age` (to `deploy/backups/`) at 03:00 daily and keeps the newest 14. Dumps are `pg_dump -Fc` piped through `age -r $BACKUP_AGE_RECIPIENT`.
+The `backup` service (part of `docker-compose.extras.yml`; run the commands below from `deploy/`) writes `/backups/223-YYYYmmdd-HHMM.dump.age` (to `deploy/backups/`) at 03:00 daily and keeps the newest 14. Dumps are `pg_dump -Fc` piped through `age -r $BACKUP_AGE_RECIPIENT`.
 
 ```sh
 # one-time: create a key pair, put the PUBLIC key into BACKUP_AGE_RECIPIENT, store key.txt OFF the server
 age-keygen -o key.txt
 
 # on-demand backup
-docker compose run --rm backup --once
+docker compose -f docker-compose.yml -f docker-compose.extras.yml run --rm backup --once
 
 # restore into a running db container (stop the app first)
 docker compose stop app
-age -d -i key.txt deploy/backups/223-20260101-0300.dump.age \
+age -d -i key.txt backups/223-20260101-0300.dump.age \
   | docker compose exec -T db pg_restore -U s223 -d s223 --clean --if-exists
 docker compose start app
 ```
 
 For a restore into any other Postgres: `age -d -i key.txt file.dump.age | pg_restore -d "$DATABASE_URL" --clean --if-exists`. Restoring also restores WhatsApp device keys, so users stay linked.
+
+## Continuous integration and releases
+
+GitHub Actions workflows live in `.github/workflows/`.
+
+**CI** (`ci.yml`, on pull requests and pushes to `main`):
+
+| Job | What it checks |
+| --- | --- |
+| lint | `make lint`. |
+| gen-drift | `make gen`, then `git diff` must be empty (generated code is committed). |
+| backend tests | `go test -race ./...`. |
+| frontend tests | vitest. |
+| e2e | Playwright against a Postgres service. |
+| image | Build the image and smoke-test `/healthz` and the SPA. |
+
+Only pushes to `main` publish an image (`latest`, `sha-<7>`).
+
+**Release** (`release.yml`, on tag push `v*.*.*`): runs CI, pushes the versioned image, and creates a GitHub release with auto-generated notes and a `docker pull` line.
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Stable tags (`vX.Y.Z`) also move `stable`. Prerelease tags such as `v1.2.0-rc.1` publish only `1.2.0-rc.1` and mark the GitHub release as a prerelease. Optionally set the repository secret `BUF_TOKEN` to avoid Buf Schema Registry rate limits.
 
 ## Metrics
 
@@ -182,7 +237,8 @@ frontend/
   src/                pages, components (shadcn/ui), lib, stores, generated TS client
   e2e/                Playwright smoke test, global setup/teardown
 proto/s223/v1/     protobuf API contracts
-deploy/               Dockerfile, compose stack, Prometheus config, backup service
+deploy/               Dockerfile, compose stack (+ extras), Prometheus config, backup service
+.github/workflows/    CI and release pipelines
 mprocs.yaml           dev process runner
 docker-compose.dev.yml  dev Postgres (host port 55432)
 ```

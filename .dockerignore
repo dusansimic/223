@@ -8,3 +8,7 @@ backend/bin
 frontend/e2e
 frontend/test-results
 frontend/playwright-report
+docs
+deploy/backups
+*.log
+.github
