@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import type { DeliveryStatus } from '@/gen/wasched/v1/delivery_pb'
+import type { DeliveryStatus } from '@/gen/s223/v1/delivery_pb'
 import { deliveryStatusMeta } from '@/lib/delivery-status'
 import type { Tone } from '@/lib/status'
 import { cn } from '@/lib/utils'

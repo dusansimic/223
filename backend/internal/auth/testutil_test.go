@@ -9,7 +9,7 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/dusan/wasched/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db"
 )
 
 func startPostgres(t *testing.T) *pgxpool.Pool {
@@ -19,9 +19,9 @@ func startPostgres(t *testing.T) *pgxpool.Pool {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"),
-		tcpostgres.WithUsername("wasched"),
-		tcpostgres.WithPassword("wasched"),
+		tcpostgres.WithDatabase("s223"),
+		tcpostgres.WithUsername("s223"),
+		tcpostgres.WithPassword("s223"),
 		tcpostgres.BasicWaitStrategies(),
 	)
 	testcontainers.CleanupContainer(t, ctr)

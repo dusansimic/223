@@ -27,7 +27,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
-import { AuthService } from '@/gen/wasched/v1/auth_pb'
+import { AuthService } from '@/gen/s223/v1/auth_pb'
 import { useAccount } from '@/hooks/use-account'
 import { queryClient } from '@/lib/transport'
 import { useAuth } from '@/stores/auth'
@@ -61,7 +61,7 @@ export default function ProtectedLayout() {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader className="px-4 py-3">
-          <span className="text-lg font-semibold">wasched</span>
+          <span className="text-lg font-semibold">223</span>
           <StatusBadge status={account.data?.account?.status ?? 0} className="w-fit" />
         </SidebarHeader>
         <SidebarContent>

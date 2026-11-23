@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { DeliveryStatusBadge } from '@/components/delivery-status-badge'
-import { DeliveryStatus } from '@/gen/wasched/v1/delivery_pb'
+import { DeliveryStatus } from '@/gen/s223/v1/delivery_pb'
 import { deliveryStatusMeta } from '@/lib/delivery-status'
 
 test.each([

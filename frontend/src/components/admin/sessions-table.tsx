@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { AdminService } from '@/gen/wasched/v1/admin_pb'
+import { AdminService } from '@/gen/s223/v1/admin_pb'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { invalidate } from '@/lib/query'

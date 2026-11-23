@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
 )
 
 func TestPasswordHashVerify(t *testing.T) {

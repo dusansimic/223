@@ -32,7 +32,7 @@ func TestHandler(t *testing.T) {
 		{"asset immutable", "GET", "/assets/app.js", 200, "console.log", "public, max-age=31536000, immutable"},
 		{"missing asset", "GET", "/assets/nope.js", 404, "", ""},
 		{"static file", "GET", "/favicon.svg", 200, "<svg/>", ""},
-		{"api not intercepted", "GET", "/wasched.v1.AuthService/Login", 404, "", ""},
+		{"api not intercepted", "GET", "/s223.v1.AuthService/Login", 404, "", ""},
 		{"healthz not intercepted", "GET", "/healthz", 404, "", ""},
 		{"traversal", "GET", "/../index.html", 200, "spa", "no-cache"},
 		{"head", "HEAD", "/messages", 200, "", "no-cache"},

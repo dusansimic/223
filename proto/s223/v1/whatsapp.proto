@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package s223.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+service WhatsAppService {
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  // Streams QR codes until the device is linked, times out or fails.
+  rpc StartPairing(StartPairingRequest) returns (stream StartPairingResponse);
+  // Streams a single phone-link code, then the outcome.
+  rpc StartPhonePairing(StartPhonePairingRequest) returns (stream StartPhonePairingResponse);
+  rpc Unlink(UnlinkRequest) returns (UnlinkResponse);
+  rpc SyncGroups(SyncGroupsRequest) returns (SyncGroupsResponse);
+}
+
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_UNLINKED = 1;
+  ACCOUNT_STATUS_PAIRING = 2;
+  ACCOUNT_STATUS_CONNECTING = 3;
+  ACCOUNT_STATUS_CONNECTED = 4;
+  ACCOUNT_STATUS_DISCONNECTED = 5;
+  ACCOUNT_STATUS_LOGGED_OUT = 6;
+  ACCOUNT_STATUS_BANNED = 7;
+}
+
+message Account {
+  AccountStatus status = 1;
+  string status_detail = 2;
+  // Digits only, empty while unlinked.
+  string phone = 3;
+  string push_name = 4;
+  google.protobuf.Timestamp linked_at = 5;
+  google.protobuf.Timestamp last_connected_at = 6;
+  google.protobuf.Timestamp groups_synced_at = 7;
+}
+
+message GetAccountRequest {}
+
+message GetAccountResponse {
+  Account account = 1;
+}
+
+// PairingEvent is shared by both pairing streams.
+message PairingEvent {
+  oneof event {
+    PairingQR qr = 1;
+    PairingPhoneCode phone_code = 2;
+    // Sent every 15 seconds to keep proxies from closing the stream.
+    PairingHeartbeat heartbeat = 3;
+    PairingSuccess success = 4;
+    PairingTimeout timeout = 5;
+    PairingError error = 6;
+  }
+}
+
+message PairingQR {
+  string code = 1;
+  // How long this code stays valid.
+  int32 timeout_seconds = 2;
+}
+
+message PairingPhoneCode {
+  // Code to type on the phone, e.g. "ABCD1234".
+  string code = 1;
+}
+
+message PairingHeartbeat {}
+
+message PairingSuccess {
+  Account account = 1;
+}
+
+message PairingTimeout {}
+
+message PairingError {
+  string message = 1;
+}
+
+message StartPairingRequest {}
+
+message StartPairingResponse {
+  PairingEvent event = 1;
+}
+
+message StartPhonePairingRequest {
+  // International number, digits only, without "+".
+  string phone = 1 [(buf.validate.field).string = {pattern: "^[0-9]{7,15}$"}];
+}
+
+message StartPhonePairingResponse {
+  PairingEvent event = 1;
+}
+
+message UnlinkRequest {}
+
+message UnlinkResponse {}
+
+message SyncGroupsRequest {}
+
+message SyncGroupsResponse {
+  int32 count = 1;
+}

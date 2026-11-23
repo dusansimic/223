@@ -14,12 +14,12 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/dusan/wasched/backend/internal/db"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/planner"
-	"github.com/dusan/wasched/backend/internal/recur"
-	"github.com/dusan/wasched/backend/internal/schedule"
+	"github.com/dusansimic/223/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/planner"
+	"github.com/dusansimic/223/backend/internal/recur"
+	"github.com/dusansimic/223/backend/internal/schedule"
 )
 
 type fixture struct {
@@ -44,7 +44,7 @@ func newFixture(t *testing.T) *fixture {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"), tcpostgres.WithUsername("wasched"), tcpostgres.WithPassword("wasched"),
+		tcpostgres.WithDatabase("s223"), tcpostgres.WithUsername("s223"), tcpostgres.WithPassword("s223"),
 		tcpostgres.BasicWaitStrategies())
 	testcontainers.CleanupContainer(t, ctr)
 	require.NoError(t, err)

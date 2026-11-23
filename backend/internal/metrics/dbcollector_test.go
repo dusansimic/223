@@ -12,9 +12,9 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/dusan/wasched/backend/internal/db"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
 )
 
 func TestDBCollector(t *testing.T) {
@@ -23,8 +23,8 @@ func TestDBCollector(t *testing.T) {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"), tcpostgres.WithUsername("wasched"),
-		tcpostgres.WithPassword("wasched"), tcpostgres.BasicWaitStrategies())
+		tcpostgres.WithDatabase("s223"), tcpostgres.WithUsername("s223"),
+		tcpostgres.WithPassword("s223"), tcpostgres.BasicWaitStrategies())
 	testcontainers.CleanupContainer(t, ctr)
 	require.NoError(t, err)
 	url, err := ctr.ConnectionString(ctx, "sslmode=disable")
@@ -43,23 +43,23 @@ func TestDBCollector(t *testing.T) {
 
 	// Empty database: all series exist at zero.
 	require.NoError(t, testutil.GatherAndCompare(m.Reg, strings.NewReader(`
-# HELP wasched_delivery_queue Deliveries in the queue by status.
-# TYPE wasched_delivery_queue gauge
-wasched_delivery_queue{status="pending"} 0
-wasched_delivery_queue{status="retry"} 0
-wasched_delivery_queue{status="sending"} 0
-# HELP wasched_schedules_active Active schedules by kind.
-# TYPE wasched_schedules_active gauge
-wasched_schedules_active{kind="daily"} 0
-wasched_schedules_active{kind="monthly"} 0
-wasched_schedules_active{kind="once"} 0
-wasched_schedules_active{kind="weekly"} 0
-# HELP wasched_sessions_active Unexpired sessions.
-# TYPE wasched_sessions_active gauge
-wasched_sessions_active 0
-`), "wasched_delivery_queue", "wasched_schedules_active", "wasched_sessions_active"))
-	require.Equal(t, 4, testutil.CollectAndCount(m.Reg, "wasched_messages"))
-	require.Equal(t, 4, testutil.CollectAndCount(m.Reg, "wasched_db_pool_conns"))
+# HELP s223_delivery_queue Deliveries in the queue by status.
+# TYPE s223_delivery_queue gauge
+s223_delivery_queue{status="pending"} 0
+s223_delivery_queue{status="retry"} 0
+s223_delivery_queue{status="sending"} 0
+# HELP s223_schedules_active Active schedules by kind.
+# TYPE s223_schedules_active gauge
+s223_schedules_active{kind="daily"} 0
+s223_schedules_active{kind="monthly"} 0
+s223_schedules_active{kind="once"} 0
+s223_schedules_active{kind="weekly"} 0
+# HELP s223_sessions_active Unexpired sessions.
+# TYPE s223_sessions_active gauge
+s223_sessions_active 0
+`), "s223_delivery_queue", "s223_schedules_active", "s223_sessions_active"))
+	require.Equal(t, 4, testutil.CollectAndCount(m.Reg, "s223_messages"))
+	require.Equal(t, 4, testutil.CollectAndCount(m.Reg, "s223_db_pool_conns"))
 
 	user, err := q.CreateUser(ctx, sqlc.CreateUserParams{Username: "ana", PasswordHash: "x"})
 	require.NoError(t, err)
@@ -76,7 +76,7 @@ wasched_sessions_active 0
 
 	time.Sleep(150 * time.Millisecond) // let the cache expire
 	require.Equal(t, 1.0, queueGauge(t, m, "pending"))
-	require.Equal(t, 1, testutil.CollectAndCount(m.Reg, "wasched_delivery_oldest_due_age_seconds"))
+	require.Equal(t, 1, testutil.CollectAndCount(m.Reg, "s223_delivery_oldest_due_age_seconds"))
 }
 
 func queueGauge(t *testing.T, m *metrics.Metrics, status string) float64 {
@@ -84,7 +84,7 @@ func queueGauge(t *testing.T, m *metrics.Metrics, status string) float64 {
 	mfs, err := m.Reg.Gather()
 	require.NoError(t, err)
 	for _, mf := range mfs {
-		if mf.GetName() != "wasched_delivery_queue" {
+		if mf.GetName() != "s223_delivery_queue" {
 			continue
 		}
 		for _, mt := range mf.GetMetric() {

@@ -16,10 +16,10 @@ import (
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 	"go.mau.fi/whatsmeow"
 
-	"github.com/dusan/wasched/backend/internal/db"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/sender"
+	"github.com/dusansimic/223/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/sender"
 )
 
 type call struct {
@@ -86,7 +86,7 @@ func newFixture(t *testing.T) *fixture {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"), tcpostgres.WithUsername("wasched"), tcpostgres.WithPassword("wasched"),
+		tcpostgres.WithDatabase("s223"), tcpostgres.WithUsername("s223"), tcpostgres.WithPassword("s223"),
 		tcpostgres.BasicWaitStrategies())
 	testcontainers.CleanupContainer(t, ctr)
 	require.NoError(t, err)
@@ -175,9 +175,9 @@ func TestSuccess(t *testing.T) {
 	require.Nil(t, d.LastError)
 	require.Equal(t, []call{{f.acc.ID, "1@g.us", "WID001", "hello"}}, ts.calls)
 	require.InDelta(t, 1, counter(f.m, metrics.ResultSent, metrics.ReasonNone), 0)
-	require.EqualValues(t, 1, histCount(t, f.m, "wasched_delivery_lag_seconds"))
-	require.EqualValues(t, 1, histCount(t, f.m, "wasched_delivery_attempts"))
-	require.EqualValues(t, 1, histCount(t, f.m, "wasched_send_duration_seconds"))
+	require.EqualValues(t, 1, histCount(t, f.m, "s223_delivery_lag_seconds"))
+	require.EqualValues(t, 1, histCount(t, f.m, "s223_delivery_attempts"))
+	require.EqualValues(t, 1, histCount(t, f.m, "s223_send_duration_seconds"))
 }
 
 func TestRetryThenSuccess(t *testing.T) {

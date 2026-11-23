@@ -5,10 +5,10 @@ procs:
     stop:
       send-keys: ["<C-c>"]
   backend:
-    shell: "go run ./cmd/wasched serve"
+    shell: "go run ./cmd/223 serve"
     cwd: "backend"
     env:
-      DATABASE_URL: "postgres://wasched:wasched@localhost:55432/wasched?sslmode=disable"
+      DATABASE_URL: "postgres://s223:s223@localhost:55432/s223?sslmode=disable"
       COOKIE_SECURE: "false"
       LOG_FORMAT: "text"
       LISTEN_ADDR: ":18080"

@@ -1,4 +1,4 @@
-import { AccountStatus } from '@/gen/wasched/v1/whatsapp_pb'
+import { AccountStatus } from '@/gen/s223/v1/whatsapp_pb'
 
 export type Tone = 'green' | 'amber' | 'red' | 'gray'
 

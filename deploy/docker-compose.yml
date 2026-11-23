@@ -1,12 +1,12 @@
-name: wasched
+name: "223"
 services:
   app:
-    image: ghcr.io/<you>/wasched:${WASCHED_TAG:-latest}
+    image: ghcr.io/dusansimic/223:${S223_TAG:-latest}
     build: { context: .., dockerfile: deploy/Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://wasched:${POSTGRES_PASSWORD}@db:5432/wasched?sslmode=disable
+      DATABASE_URL: postgres://s223:${POSTGRES_PASSWORD}@db:5432/s223?sslmode=disable
       LISTEN_ADDR: ":8080"
       COOKIE_SECURE: "true"
       PUBLIC_ORIGIN: https://${APP_HOST}          # used by the Origin check
@@ -14,7 +14,7 @@ services:
       METRICS_ADDR: ":9090"                         # internal only, no Traefik labels for this port
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
-      test: ["CMD", "/wasched", "healthcheck"]
+      test: ["CMD", "/223", "healthcheck"]
       interval: 15s
       timeout: 3s
       retries: 3
@@ -25,27 +25,27 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK}
-      - traefik.http.routers.wasched.rule=Host(`${APP_HOST}`)
-      - traefik.http.routers.wasched.entrypoints=${TRAEFIK_ENTRYPOINT}
-      - traefik.http.routers.wasched.tls=true
-      - traefik.http.routers.wasched.tls.certresolver=${TRAEFIK_CERTRESOLVER}
-      - traefik.http.routers.wasched.middlewares=wasched-headers
-      - traefik.http.services.wasched.loadbalancer.server.port=8080
-      - traefik.http.middlewares.wasched-headers.headers.stsSeconds=31536000
-      - traefik.http.middlewares.wasched-headers.headers.contentTypeNosniff=true
-      - traefik.http.middlewares.wasched-headers.headers.frameDeny=true
-      - traefik.http.middlewares.wasched-headers.headers.referrerPolicy=same-origin
+      - traefik.http.routers.223.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.223.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.223.tls=true
+      - traefik.http.routers.223.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+      - traefik.http.routers.223.middlewares=223-headers
+      - traefik.http.services.223.loadbalancer.server.port=8080
+      - traefik.http.middlewares.223-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.223-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.223-headers.headers.frameDeny=true
+      - traefik.http.middlewares.223-headers.headers.referrerPolicy=same-origin
 
   db:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: wasched
-      POSTGRES_DB: wasched
+      POSTGRES_USER: s223
+      POSTGRES_DB: s223
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes: [pgdata:/var/lib/postgresql]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wasched -d wasched"]
+      test: ["CMD-SHELL", "pg_isready -U s223 -d s223"]
       interval: 10s
     networks: [internal]
     labels: [traefik.enable=false]
@@ -63,15 +63,15 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK}
-      - traefik.http.routers.wasched-prom.rule=Host(`${PROM_HOST}`)
-      - traefik.http.routers.wasched-prom.entrypoints=${TRAEFIK_ENTRYPOINT}
-      - traefik.http.routers.wasched-prom.tls.certresolver=${TRAEFIK_CERTRESOLVER}
-      - traefik.http.routers.wasched-prom.middlewares=wasched-prom-auth
-      - traefik.http.middlewares.wasched-prom-auth.basicauth.users=${PROM_BASIC_AUTH}
-      - traefik.http.services.wasched-prom.loadbalancer.server.port=9090
+      - traefik.http.routers.223-prom.rule=Host(`${PROM_HOST}`)
+      - traefik.http.routers.223-prom.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.223-prom.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+      - traefik.http.routers.223-prom.middlewares=223-prom-auth
+      - traefik.http.middlewares.223-prom-auth.basicauth.users=${PROM_BASIC_AUTH}
+      - traefik.http.services.223-prom.loadbalancer.server.port=9090
 
   backup:                                          # nightly encrypted dump (see backup.sh)
-    image: wasched-backup:local
+    image: 223-backup:local
     build: { context: ., dockerfile: backup.Dockerfile }
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/backup.sh"]          # pg_dump | age -r $BACKUP_AGE_RECIPIENT > /backups/…; keep 14

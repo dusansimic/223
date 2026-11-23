@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import { MessageStatus } from '@/gen/wasched/v1/message_pb'
+import { MessageStatus } from '@/gen/s223/v1/message_pb'
 import type { Tone } from '@/lib/status'
 import { cn } from '@/lib/utils'
 

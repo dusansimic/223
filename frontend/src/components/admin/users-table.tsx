@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { AdminService, type AdminUser } from '@/gen/wasched/v1/admin_pb'
+import { AdminService, type AdminUser } from '@/gen/s223/v1/admin_pb'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { invalidate } from '@/lib/query'

@@ -6,12 +6,12 @@ import (
 
 	"connectrpc.com/connect/v2"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/wa"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/wa"
 )
 
 // WAManager is the part of *wa.Manager the RPC layer depends on.
@@ -24,13 +24,13 @@ type WAManager interface {
 	NewMessageID(accountID int64) string
 }
 
-// WhatsAppService implements wasched.v1.WhatsAppService.
+// WhatsAppService implements s223.v1.WhatsAppService.
 type WhatsAppService struct {
 	q  *sqlc.Queries
 	wa WAManager
 }
 
-var _ waschedv1connect.WhatsAppServiceHandler = (*WhatsAppService)(nil)
+var _ s223v1connect.WhatsAppServiceHandler = (*WhatsAppService)(nil)
 
 // NewWhatsAppService creates the service.
 func NewWhatsAppService(q *sqlc.Queries, m WAManager) *WhatsAppService {
@@ -117,7 +117,7 @@ func (s *WhatsAppService) pairingEvents(ctx context.Context, ch <-chan wa.Pairin
 }
 
 // StartPairing streams QR codes until the device is linked, times out or fails.
-func (s *WhatsAppService) StartPairing(ctx context.Context, _ *wv1.StartPairingRequest, stream waschedv1connect.WhatsAppServiceStartPairingServerStream) error {
+func (s *WhatsAppService) StartPairing(ctx context.Context, _ *wv1.StartPairingRequest, stream s223v1connect.WhatsAppServiceStartPairingServerStream) error {
 	ch, err := s.wa.StartQRPairing(ctx, auth.MustUser(ctx).ID)
 	if err != nil {
 		return mapPairingStart(err)
@@ -128,7 +128,7 @@ func (s *WhatsAppService) StartPairing(ctx context.Context, _ *wv1.StartPairingR
 }
 
 // StartPhonePairing streams a phone-link code, then the outcome.
-func (s *WhatsAppService) StartPhonePairing(ctx context.Context, req *wv1.StartPhonePairingRequest, stream waschedv1connect.WhatsAppServiceStartPhonePairingServerStream) error {
+func (s *WhatsAppService) StartPhonePairing(ctx context.Context, req *wv1.StartPhonePairingRequest, stream s223v1connect.WhatsAppServiceStartPhonePairingServerStream) error {
 	ch, err := s.wa.StartPhonePairing(ctx, auth.MustUser(ctx).ID, req.GetPhone())
 	if err != nil {
 		return mapPairingStart(err)

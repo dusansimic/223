@@ -2,20 +2,20 @@ services:
   db:
     image: postgres:18
     environment:
-      POSTGRES_USER: wasched
-      POSTGRES_PASSWORD: wasched
-      POSTGRES_DB: wasched
+      POSTGRES_USER: s223
+      POSTGRES_PASSWORD: s223
+      POSTGRES_DB: s223
     ports:
       - "55432:5432"
     volumes:
       # Postgres 18+ images keep PGDATA in /var/lib/postgresql/18/docker,
       # so mount the parent directory (not /var/lib/postgresql/data).
-      - wasched_pgdata:/var/lib/postgresql
+      - s223_pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wasched -d wasched"]
+      test: ["CMD-SHELL", "pg_isready -U s223 -d s223"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  wasched_pgdata:
+  s223_pgdata:

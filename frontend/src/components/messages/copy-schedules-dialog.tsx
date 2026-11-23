@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { MessageService, type Target } from '@/gen/wasched/v1/message_pb'
+import { MessageService, type Target } from '@/gen/s223/v1/message_pb'
 import { errorMessage } from '@/lib/errors'
 import { invalidate } from '@/lib/query'
 

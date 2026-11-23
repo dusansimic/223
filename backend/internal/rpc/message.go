@@ -13,12 +13,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/recur"
-	"github.com/dusan/wasched/backend/internal/schedule"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/recur"
+	"github.com/dusansimic/223/backend/internal/schedule"
 )
 
 // PlannerKicker wakes the planner after schedule writes (*planner.Planner).
@@ -30,7 +30,7 @@ type Kicker interface{ Kick(accountID int64) }
 // MessageIDGenerator allocates WhatsApp message IDs (*wa.Manager).
 type MessageIDGenerator interface{ NewMessageID(accountID int64) string }
 
-// MessageService implements wasched.v1.MessageService.
+// MessageService implements s223.v1.MessageService.
 type MessageService struct {
 	pool    *pgxpool.Pool
 	q       *sqlc.Queries
@@ -40,7 +40,7 @@ type MessageService struct {
 	now     func() time.Time
 }
 
-var _ waschedv1connect.MessageServiceHandler = (*MessageService)(nil)
+var _ s223v1connect.MessageServiceHandler = (*MessageService)(nil)
 
 // NewMessageService creates the service. planner and sender may be nil
 // (beware of typed-nil pointers wrapped in the interfaces).

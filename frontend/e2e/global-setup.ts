@@ -17,7 +17,7 @@ export default async function globalSetup() {
   const username = `e2e_${Date.now()}`
   const password = 'e2e-password-123'
   const backend = path.resolve(import.meta.dirname, '../../backend')
-  const res = spawnSync('go', ['run', './cmd/wasched', 'user', 'create', '--username', username], {
+  const res = spawnSync('go', ['run', './cmd/223', 'user', 'create', '--username', username], {
     cwd: backend,
     input: `${password}\n`,
     env: { ...process.env, DATABASE_URL },

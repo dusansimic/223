@@ -6,12 +6,12 @@ import (
 
 	"connectrpc.com/connect/v2"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
 )
 
-// AdminService implements wasched.v1.AdminService. The auth interceptor
+// AdminService implements s223.v1.AdminService. The auth interceptor
 // guarantees the caller is an admin.
 type AdminService struct{ q *sqlc.Queries }
 

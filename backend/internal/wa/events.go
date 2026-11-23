@@ -5,8 +5,8 @@ import (
 
 	"go.mau.fi/whatsmeow/types/events"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
 )
 
 // statusForEvent maps a whatsmeow event to the account status it implies.
@@ -35,7 +35,7 @@ func statusForEvent(evt any) (status, detail string, ok bool) {
 
 const detailStreamReplaced = "stream replaced: another session is using this device"
 
-// eventMetric returns the wasched_wa_events_total label for evt, or "".
+// eventMetric returns the s223_wa_events_total label for evt, or "".
 func eventMetric(evt any) string {
 	switch evt.(type) {
 	case *events.Connected:

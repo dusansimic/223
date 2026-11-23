@@ -1,4 +1,4 @@
-module github.com/dusan/wasched/backend
+module github.com/dusansimic/223/backend
 
 go 1.26.0
 

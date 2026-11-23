@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { MessageService, type Schedule, type Target } from '@/gen/wasched/v1/message_pb'
+import { MessageService, type Schedule, type Target } from '@/gen/s223/v1/message_pb'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { invalidate } from '@/lib/query'

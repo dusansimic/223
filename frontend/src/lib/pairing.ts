@@ -1,4 +1,4 @@
-import type { PairingEvent } from '@/gen/wasched/v1/whatsapp_pb'
+import type { PairingEvent } from '@/gen/s223/v1/whatsapp_pb'
 
 export type PairingState =
   | { phase: 'idle' }

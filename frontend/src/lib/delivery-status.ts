@@ -1,4 +1,4 @@
-import { DeliveryStatus } from '@/gen/wasched/v1/delivery_pb'
+import { DeliveryStatus } from '@/gen/s223/v1/delivery_pb'
 import type { Tone } from '@/lib/status'
 
 export const DELIVERY_STATUS_META: Record<DeliveryStatus, { label: string; tone: Tone }> = {

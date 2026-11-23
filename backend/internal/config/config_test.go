@@ -23,7 +23,7 @@ func TestDefaults(t *testing.T) {
 func TestOverrides(t *testing.T) {
 	c, err := LoadFrom(env(map[string]string{
 		"LISTEN_ADDR": ":1", "COOKIE_SECURE": "false", "TRUSTED_PROXIES": "10.0.0.0/8, 172.16.0.0/12",
-		"MISSED_GRACE": "5m", "MAX_ATTEMPTS": "3", "WASCHED_FAKE_SEND": "true",
+		"MISSED_GRACE": "5m", "MAX_ATTEMPTS": "3", "S223_FAKE_SEND": "true",
 	}))
 	if err != nil {
 		t.Fatal(err)

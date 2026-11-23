@@ -6,7 +6,7 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// FakeSender logs sends and always succeeds (WASCHED_FAKE_SEND=true).
+// FakeSender logs sends and always succeeds (S223_FAKE_SEND=true).
 type FakeSender struct{ log zerolog.Logger }
 
 // NewFake creates a FakeSender.

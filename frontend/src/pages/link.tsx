@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AccountStatus, WhatsAppService } from '@/gen/wasched/v1/whatsapp_pb'
+import { AccountStatus, WhatsAppService } from '@/gen/s223/v1/whatsapp_pb'
 import { useAccount } from '@/hooks/use-account'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime, formatRelative } from '@/lib/format'

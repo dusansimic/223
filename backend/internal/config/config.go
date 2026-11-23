@@ -44,7 +44,7 @@ func LoadFrom(get func(string) string) (Config, error) {
 	if c.CookieSecure, err = boolean(get, "COOKIE_SECURE", true); err != nil {
 		return c, err
 	}
-	if c.FakeSend, err = boolean(get, "WASCHED_FAKE_SEND", false); err != nil {
+	if c.FakeSend, err = boolean(get, "S223_FAKE_SEND", false); err != nil {
 		return c, err
 	}
 	if c.MissedGrace, err = dur(get, "MISSED_GRACE", 30*time.Minute); err != nil {

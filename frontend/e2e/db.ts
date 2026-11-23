@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export const DATABASE_URL =
-  process.env.DATABASE_URL ?? 'postgres://wasched:wasched@localhost:55432/wasched?sslmode=disable'
+  process.env.DATABASE_URL ?? 'postgres://s223:s223@localhost:55432/s223?sslmode=disable'
 export const STATE_FILE = path.join(import.meta.dirname, '.state', 'state.json')
 
 export interface E2EState {

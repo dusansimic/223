@@ -20,8 +20,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { GroupService } from '@/gen/wasched/v1/group_pb'
-import { MessageService } from '@/gen/wasched/v1/message_pb'
+import { GroupService } from '@/gen/s223/v1/group_pb'
+import { MessageService } from '@/gen/s223/v1/message_pb'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { errorMessage } from '@/lib/errors'
 import { invalidate } from '@/lib/query'

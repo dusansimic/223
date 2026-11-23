@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
 )
 
 // seedDelivery inserts a delivery for the user's message; createdAt orders pages.

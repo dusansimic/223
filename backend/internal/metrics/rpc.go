@@ -18,13 +18,13 @@ type RPCMetrics struct {
 func newRPCMetrics(reg prometheus.Registerer) *RPCMetrics {
 	r := &RPCMetrics{
 		Requests: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_rpc_requests_total", Help: "RPCs by procedure and Connect code (ok on success).",
+			Name: "s223_rpc_requests_total", Help: "RPCs by procedure and Connect code (ok on success).",
 		}, []string{"procedure", "code"}),
 		Duration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Name: "wasched_rpc_duration_seconds", Help: "Unary RPC duration.", Buckets: prometheus.DefBuckets,
+			Name: "s223_rpc_duration_seconds", Help: "Unary RPC duration.", Buckets: prometheus.DefBuckets,
 		}, []string{"procedure"}),
 		StreamsActive: prometheus.NewGaugeVec(prometheus.GaugeOpts{
-			Name: "wasched_rpc_streams_active", Help: "Currently open server streams.",
+			Name: "s223_rpc_streams_active", Help: "Currently open server streams.",
 		}, []string{"procedure"}),
 	}
 	reg.MustRegister(r.Requests, r.Duration, r.StreamsActive)

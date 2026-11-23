@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { WhatsAppService, type PairingEvent } from '@/gen/wasched/v1/whatsapp_pb'
+import { WhatsAppService, type PairingEvent } from '@/gen/s223/v1/whatsapp_pb'
 import { errorMessage } from '@/lib/errors'
 import {
   formatPairingCode,

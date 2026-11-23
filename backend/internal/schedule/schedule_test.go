@@ -7,10 +7,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/recur"
-	"github.com/dusan/wasched/backend/internal/schedule"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/recur"
+	"github.com/dusansimic/223/backend/internal/schedule"
 )
 
 func rules(t *testing.T) []recur.Rule {

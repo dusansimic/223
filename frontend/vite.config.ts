@@ -11,7 +11,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/wasched.v1.': 'http://localhost:18080',
+      '/s223.v1.': 'http://localhost:18080',
       '/healthz': 'http://localhost:18080',
     },
   },

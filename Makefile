@@ -19,7 +19,7 @@ test:
 build:
 	cd frontend && pnpm build
 	rm -rf backend/internal/web/dist && cp -r frontend/dist backend/internal/web/dist
-	cd backend && go build -o bin/wasched ./cmd/wasched
+	cd backend && go build -o bin/223 ./cmd/223
 
 fmt:
 	cd backend && go tool golangci-lint fmt ./...
@@ -36,7 +36,7 @@ e2e:
 	cd frontend && pnpm exec playwright test
 
 docker-build:
-	docker build -f deploy/Dockerfile -t wasched:dev .
+	docker build -f deploy/Dockerfile -t 223:dev .
 
 PROM_IMAGE := prom/prometheus:v3.16.0
 prom-check:

@@ -24,8 +24,8 @@ import (
 	waLog "go.mau.fi/whatsmeow/util/log"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
 )
 
 // Errors returned by the manager.
@@ -89,7 +89,7 @@ func New(ctx context.Context, sqlDB *sql.DB, pool *pgxpool.Pool, q *sqlc.Queries
 	if err := container.Upgrade(ctx); err != nil {
 		return nil, fmt.Errorf("upgrade whatsmeow store: %w", err)
 	}
-	store.DeviceProps.Os = proto.String("wasched")
+	store.DeviceProps.Os = proto.String("223")
 	store.DeviceProps.RequireFullSync = proto.Bool(false)
 	if hs := store.DeviceProps.HistorySyncConfig; hs != nil {
 		hs.FullSyncDaysLimit = proto.Uint32(1)

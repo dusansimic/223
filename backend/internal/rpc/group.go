@@ -4,16 +4,16 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
 )
 
-// GroupService implements wasched.v1.GroupService.
+// GroupService implements s223.v1.GroupService.
 type GroupService struct{ q *sqlc.Queries }
 
-var _ waschedv1connect.GroupServiceHandler = (*GroupService)(nil)
+var _ s223v1connect.GroupServiceHandler = (*GroupService)(nil)
 
 // NewGroupService creates the service.
 func NewGroupService(q *sqlc.Queries) *GroupService { return &GroupService{q: q} }

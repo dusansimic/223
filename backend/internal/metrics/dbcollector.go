@@ -9,29 +9,29 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
 )
 
 const dbQueryTimeout = 5 * time.Second
 
 var (
-	descQueue = prometheus.NewDesc("wasched_delivery_queue",
+	descQueue = prometheus.NewDesc("s223_delivery_queue",
 		"Deliveries in the queue by status.", []string{"status"}, nil)
-	descOldest = prometheus.NewDesc("wasched_delivery_oldest_due_age_seconds",
+	descOldest = prometheus.NewDesc("s223_delivery_oldest_due_age_seconds",
 		"Age of the oldest due pending/retry delivery, 0 if none.", nil, nil)
-	descSessions = prometheus.NewDesc("wasched_sessions_active",
+	descSessions = prometheus.NewDesc("s223_sessions_active",
 		"Unexpired sessions.", nil, nil)
-	descMessages = prometheus.NewDesc("wasched_messages",
+	descMessages = prometheus.NewDesc("s223_messages",
 		"Messages by status.", []string{"status"}, nil)
-	descSchedules = prometheus.NewDesc("wasched_schedules_active",
+	descSchedules = prometheus.NewDesc("s223_schedules_active",
 		"Active schedules by kind.", []string{"kind"}, nil)
-	descPoolConns = prometheus.NewDesc("wasched_db_pool_conns",
+	descPoolConns = prometheus.NewDesc("s223_db_pool_conns",
 		"pgx pool connections by state.", []string{"state"}, nil)
-	descPoolAcquire = prometheus.NewDesc("wasched_db_pool_acquire_total",
+	descPoolAcquire = prometheus.NewDesc("s223_db_pool_acquire_total",
 		"Cumulative successful pool acquires.", nil, nil)
-	descPoolWait = prometheus.NewDesc("wasched_db_pool_acquire_wait_seconds_total",
+	descPoolWait = prometheus.NewDesc("s223_db_pool_acquire_wait_seconds_total",
 		"Cumulative time spent waiting to acquire a connection.", nil, nil)
-	descPoolEmpty = prometheus.NewDesc("wasched_db_pool_empty_acquire_total",
+	descPoolEmpty = prometheus.NewDesc("s223_db_pool_empty_acquire_total",
 		"Cumulative acquires that had to wait for a connection.", nil, nil)
 )
 

@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { MessageService } from '@/gen/wasched/v1/message_pb'
+import { MessageService } from '@/gen/s223/v1/message_pb'
 import { errorMessage } from '@/lib/errors'
 import { invalidate } from '@/lib/query'
 

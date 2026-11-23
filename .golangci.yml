@@ -20,7 +20,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/dusan/wasched
+        - github.com/dusansimic/223
   exclusions:
     paths:
       - internal/gen

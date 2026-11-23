@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import type { AccountStatus } from '@/gen/wasched/v1/whatsapp_pb'
+import type { AccountStatus } from '@/gen/s223/v1/whatsapp_pb'
 import { statusMeta, type Tone } from '@/lib/status'
 import { cn } from '@/lib/utils'
 

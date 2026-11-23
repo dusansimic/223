@@ -9,7 +9,7 @@ import {
   ScheduleRuleSchema,
   type LocalTime,
   type ScheduleRule,
-} from '@/gen/wasched/v1/common_pb'
+} from '@/gen/s223/v1/common_pb'
 
 export const MAX_TIMES = 24
 export const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const

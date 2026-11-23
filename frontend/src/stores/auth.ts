@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { User } from '@/gen/wasched/v1/auth_pb'
+import type { User } from '@/gen/s223/v1/auth_pb'
 
 interface AuthState {
   user: User | null

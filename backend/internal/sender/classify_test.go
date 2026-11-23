@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.mau.fi/whatsmeow"
 
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/sender"
-	"github.com/dusan/wasched/backend/internal/wa"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/sender"
+	"github.com/dusansimic/223/backend/internal/wa"
 )
 
 func TestClassify(t *testing.T) {

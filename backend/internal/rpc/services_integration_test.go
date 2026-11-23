@@ -19,13 +19,13 @@ import (
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/rpc"
-	"github.com/dusan/wasched/backend/internal/wa"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/rpc"
+	"github.com/dusansimic/223/backend/internal/wa"
 )
 
 var fixedNow = time.Date(2026, 6, 1, 8, 0, 0, 0, time.UTC) // Monday
@@ -115,7 +115,7 @@ func newApp(t *testing.T) *app {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"), tcpostgres.WithUsername("wasched"), tcpostgres.WithPassword("wasched"),
+		tcpostgres.WithDatabase("s223"), tcpostgres.WithUsername("s223"), tcpostgres.WithPassword("s223"),
 		tcpostgres.BasicWaitStrategies())
 	testcontainers.CleanupContainer(t, ctr)
 	require.NoError(t, err)
@@ -135,15 +135,15 @@ func newApp(t *testing.T) *app {
 	val, err := rpc.ValidationInterceptor()
 	require.NoError(t, err)
 	server := connect.NewServer(val, auth.NewInterceptor(store, "").ServerInterceptor())
-	waschedv1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, nil))
-	waschedv1connect.RegisterWhatsAppServiceHandler(server, rpc.NewWhatsAppService(q, a.wa))
-	waschedv1connect.RegisterGroupServiceHandler(server, rpc.NewGroupService(q))
+	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, nil))
+	s223v1connect.RegisterWhatsAppServiceHandler(server, rpc.NewWhatsAppService(q, a.wa))
+	s223v1connect.RegisterGroupServiceHandler(server, rpc.NewGroupService(q))
 	ms := rpc.NewMessageService(pool, q, a.wa, a.kicks, senderKick{a.kicks})
 	ms.SetClock(func() time.Time { return fixedNow })
-	waschedv1connect.RegisterMessageServiceHandler(server, ms)
+	s223v1connect.RegisterMessageServiceHandler(server, ms)
 	ds := rpc.NewDeliveryService(q, a.wa, senderKick{a.kicks})
 	ds.SetClock(func() time.Time { return fixedNow })
-	waschedv1connect.RegisterDeliveryServiceHandler(server, ds)
+	s223v1connect.RegisterDeliveryServiceHandler(server, ds)
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithRequireConnectProtocolHeader())
 	trust, err := auth.ParseTrustedProxies(nil)
@@ -157,10 +157,10 @@ func newApp(t *testing.T) *app {
 type user struct {
 	u      sqlc.User
 	acc    sqlc.WaAccount
-	msg    waschedv1connect.MessageServiceClient
-	groups waschedv1connect.GroupServiceClient
-	wa     waschedv1connect.WhatsAppServiceClient
-	del    waschedv1connect.DeliveryServiceClient
+	msg    s223v1connect.MessageServiceClient
+	groups s223v1connect.GroupServiceClient
+	wa     s223v1connect.WhatsAppServiceClient
+	del    s223v1connect.DeliveryServiceClient
 }
 
 func (a *app) newUser(t *testing.T, name string) *user {
@@ -175,11 +175,11 @@ func (a *app) newUser(t *testing.T, name string) *user {
 	jar, err := cookiejar.New(nil)
 	require.NoError(t, err)
 	c := connect.NewClient(connecthttp.NewTransport(&http.Client{Jar: jar}, a.url))
-	login(t, waschedv1connect.NewAuthServiceClient(c), name)
+	login(t, s223v1connect.NewAuthServiceClient(c), name)
 	return &user{
 		u: u, acc: acc,
-		msg: waschedv1connect.NewMessageServiceClient(c), groups: waschedv1connect.NewGroupServiceClient(c),
-		wa: waschedv1connect.NewWhatsAppServiceClient(c), del: waschedv1connect.NewDeliveryServiceClient(c),
+		msg: s223v1connect.NewMessageServiceClient(c), groups: s223v1connect.NewGroupServiceClient(c),
+		wa: s223v1connect.NewWhatsAppServiceClient(c), del: s223v1connect.NewDeliveryServiceClient(c),
 	}
 }
 

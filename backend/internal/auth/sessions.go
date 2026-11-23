@@ -15,12 +15,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/rs/zerolog"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
 )
 
 // Session lifetime parameters.
 const (
-	CookieName       = "wasched_session"
+	CookieName       = "223_session"
 	SlidingLifetime  = 30 * 24 * time.Hour
 	AbsoluteLifetime = 90 * 24 * time.Hour
 	TouchInterval    = time.Hour

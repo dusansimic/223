@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/rs/zerolog"
 
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/schedule"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/schedule"
 )
 
 // Defaults applied by New for zero Options fields.
@@ -36,7 +36,7 @@ type Options struct {
 	// OnDeliveriesCreated is called after commit once per account that got
 	// pending deliveries (typically kicks the sender).
 	OnDeliveriesCreated func(accountID int64)
-	// Deliveries, when set, counts planner-skipped rows in wasched_deliveries_total.
+	// Deliveries, when set, counts planner-skipped rows in s223_deliveries_total.
 	Deliveries *metrics.SenderMetrics
 }
 
@@ -65,7 +65,7 @@ func New(pool *pgxpool.Pool, q *sqlc.Queries, m *metrics.PlannerMetrics, opts Op
 		opts.Now = time.Now
 	}
 	if opts.NewMessageID == nil {
-		opts.NewMessageID = func(int64) string { return fmt.Sprintf("WASCHED%X", time.Now().UnixNano()) }
+		opts.NewMessageID = func(int64) string { return fmt.Sprintf("S223%X", time.Now().UnixNano()) }
 	}
 	return &Planner{pool: pool, q: q, m: m, opts: opts, log: log, kick: make(chan struct{}, 1)}
 }

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const DB = 'postgres://wasched:wasched@localhost:55432/wasched?sslmode=disable'
+const DB = 'postgres://s223:s223@localhost:55432/s223?sslmode=disable'
 const CI = !!process.env.CI
 
 export default defineConfig({
@@ -25,7 +25,7 @@ export default defineConfig({
   projects: [{ name: 'chromium' }],
   webServer: [
     {
-      command: 'go run ./cmd/wasched serve',
+      command: 'go run ./cmd/223 serve',
       cwd: '../backend',
       url: 'http://localhost:18080/healthz',
       reuseExistingServer: !CI,
@@ -38,7 +38,7 @@ export default defineConfig({
         COOKIE_SECURE: 'false',
         LOG_FORMAT: 'text',
         PUBLIC_ORIGIN: 'http://localhost:5173',
-        WASCHED_FAKE_SEND: 'true',
+        S223_FAKE_SEND: 'true',
       },
     },
     {

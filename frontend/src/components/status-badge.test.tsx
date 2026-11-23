@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { StatusBadge } from '@/components/status-badge'
 import { statusMeta } from '@/lib/status'
-import { AccountStatus } from '@/gen/wasched/v1/whatsapp_pb'
+import { AccountStatus } from '@/gen/s223/v1/whatsapp_pb'
 
 test.each([
   [AccountStatus.CONNECTED, 'green'],

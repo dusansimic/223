@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build context: repository root.  docker build -f deploy/Dockerfile -t wasched:dev .
+# Build context: repository root.  docker build -f deploy/Dockerfile -t 223:dev .
 
 FROM node:22-alpine AS frontend
 RUN corepack enable && corepack prepare pnpm@11.16.0 --activate
@@ -22,11 +22,11 @@ COPY --from=frontend /src/frontend/dist internal/web/dist
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath \
     -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" \
-    -o /wasched ./cmd/wasched
+    -o /223 ./cmd/223
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=backend /wasched /wasched
+COPY --from=backend /223 /223
 USER nonroot
 EXPOSE 8080 9090
-ENTRYPOINT ["/wasched"]
+ENTRYPOINT ["/223"]
 CMD ["serve"]

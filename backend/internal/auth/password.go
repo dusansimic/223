@@ -25,7 +25,7 @@ func VerifyPassword(password, hash string) bool {
 }
 
 var dummyHash = func() string {
-	h, err := argon2id.CreateHash("wasched-dummy-password", argon2id.DefaultParams)
+	h, err := argon2id.CreateHash("223-dummy-password", argon2id.DefaultParams)
 	if err != nil {
 		panic(err) //nolint:forbidigo // static init failure, never happens
 	}

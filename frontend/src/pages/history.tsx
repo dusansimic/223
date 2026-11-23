@@ -31,8 +31,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { DeliveryService, DeliveryStatus } from '@/gen/wasched/v1/delivery_pb'
-import { MessageService } from '@/gen/wasched/v1/message_pb'
+import { DeliveryService, DeliveryStatus } from '@/gen/s223/v1/delivery_pb'
+import { MessageService } from '@/gen/s223/v1/message_pb'
 import { DELIVERY_STATUS_META, FILTERABLE_STATUSES } from '@/lib/delivery-status'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'

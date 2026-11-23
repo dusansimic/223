@@ -21,7 +21,7 @@ func Dist() fs.FS {
 }
 
 // Handler serves static files from fsys with SPA fallback to index.html.
-// Requests under /wasched.v1. and /healthz are never served (404), so API
+// Requests under /s223.v1. and /healthz are never served (404), so API
 // mistakes never return HTML.
 func Handler(fsys fs.FS) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -30,7 +30,7 @@ func Handler(fsys fs.FS) http.Handler {
 			return
 		}
 		p := path.Clean("/" + r.URL.Path)
-		if strings.HasPrefix(p, "/wasched.v1.") || p == "/healthz" || p == "/metrics" {
+		if strings.HasPrefix(p, "/s223.v1.") || p == "/healthz" || p == "/metrics" {
 			http.NotFound(w, r)
 			return
 		}

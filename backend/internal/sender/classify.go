@@ -10,8 +10,8 @@ import (
 
 	"go.mau.fi/whatsmeow"
 
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/wa"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/wa"
 )
 
 // Classify maps a send error to a metrics reason and whether the delivery

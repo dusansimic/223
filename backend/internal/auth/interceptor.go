@@ -8,7 +8,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
 )
 
 // Interceptor authenticates Connect calls (unary and streaming).
@@ -24,7 +24,7 @@ func NewInterceptor(store *Store, publicOrigin string) *Interceptor {
 	return &Interceptor{
 		store:        store,
 		publicOrigin: publicOrigin,
-		public:       map[string]struct{}{waschedv1connect.AuthServiceLoginProcedure: {}},
+		public:       map[string]struct{}{s223v1connect.AuthServiceLoginProcedure: {}},
 	}
 }
 
@@ -53,7 +53,7 @@ func (i *Interceptor) ServerInterceptor() connect.ServerInterceptor {
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, "session lookup failed").WithCause(err)
 			}
-			if strings.HasPrefix(spec.Procedure, "/"+waschedv1connect.AdminServiceName+"/") && !sess.User.IsAdmin {
+			if strings.HasPrefix(spec.Procedure, "/"+s223v1connect.AdminServiceName+"/") && !sess.User.IsAdmin {
 				return connect.NewError(connect.CodePermissionDenied, "admin only")
 			}
 			if sess.Touched {

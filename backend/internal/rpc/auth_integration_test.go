@@ -14,13 +14,13 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/metrics"
-	"github.com/dusan/wasched/backend/internal/rpc"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/metrics"
+	"github.com/dusansimic/223/backend/internal/rpc"
 )
 
 const testPassword = "correct horse battery"
@@ -47,7 +47,7 @@ func setup(t *testing.T, publicOrigin string) *env {
 	}
 	ctx := context.Background()
 	ctr, err := tcpostgres.Run(ctx, "postgres:18",
-		tcpostgres.WithDatabase("wasched"), tcpostgres.WithUsername("wasched"), tcpostgres.WithPassword("wasched"),
+		tcpostgres.WithDatabase("s223"), tcpostgres.WithUsername("s223"), tcpostgres.WithPassword("s223"),
 		tcpostgres.BasicWaitStrategies())
 	testcontainers.CleanupContainer(t, ctr)
 	require.NoError(t, err)
@@ -67,8 +67,8 @@ func setup(t *testing.T, publicOrigin string) *env {
 	val, err := rpc.ValidationInterceptor()
 	require.NoError(t, err)
 	server := connect.NewServer(m.Interceptor(), val, auth.NewInterceptor(store, publicOrigin).ServerInterceptor())
-	waschedv1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, m.Auth))
-	waschedv1connect.RegisterAdminServiceHandler(server, rpc.NewAdminService(q))
+	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, m.Auth))
+	s223v1connect.RegisterAdminServiceHandler(server, rpc.NewAdminService(q))
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithRequireConnectProtocolHeader())
 	trust, err := auth.ParseTrustedProxies(nil)
@@ -93,12 +93,12 @@ func (e *env) httpClient(t *testing.T, rt http.RoundTripper) *http.Client {
 	return &http.Client{Jar: jar, Transport: rt}
 }
 
-func (e *env) clients(hc *http.Client) (waschedv1connect.AuthServiceClient, waschedv1connect.AdminServiceClient) {
+func (e *env) clients(hc *http.Client) (s223v1connect.AuthServiceClient, s223v1connect.AdminServiceClient) {
 	c := connect.NewClient(connecthttp.NewTransport(hc, e.url))
-	return waschedv1connect.NewAuthServiceClient(c), waschedv1connect.NewAdminServiceClient(c)
+	return s223v1connect.NewAuthServiceClient(c), s223v1connect.NewAdminServiceClient(c)
 }
 
-func login(t *testing.T, ac waschedv1connect.AuthServiceClient, name string) {
+func login(t *testing.T, ac s223v1connect.AuthServiceClient, name string) {
 	t.Helper()
 	res, err := ac.Login(context.Background(), &wv1.LoginRequest{Username: name, Password: testPassword})
 	require.NoError(t, err)
@@ -233,7 +233,7 @@ func TestChangePasswordRevokesOthers(t *testing.T) {
 }
 
 func TestOriginCheck(t *testing.T) {
-	e := setup(t, "https://wasched.example")
+	e := setup(t, "https://223.example")
 	ctx := context.Background()
 	e.addUser(t, "alice", false)
 
@@ -241,7 +241,7 @@ func TestOriginCheck(t *testing.T) {
 	_, err := bad.Login(ctx, &wv1.LoginRequest{Username: "alice", Password: testPassword})
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 
-	good, _ := e.clients(e.httpClient(t, originRT{"https://wasched.example"}))
+	good, _ := e.clients(e.httpClient(t, originRT{"https://223.example"}))
 	login(t, good, "alice")
 	_, err = good.Me(ctx, &wv1.MeRequest{})
 	require.NoError(t, err)

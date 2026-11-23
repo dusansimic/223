@@ -10,11 +10,11 @@ import (
 
 	"connectrpc.com/connect/v2"
 
-	"github.com/dusan/wasched/backend/internal/auth"
-	"github.com/dusan/wasched/backend/internal/db/sqlc"
-	wv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/schedule"
+	"github.com/dusansimic/223/backend/internal/auth"
+	"github.com/dusansimic/223/backend/internal/db/sqlc"
+	wv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/schedule"
 )
 
 const (
@@ -24,7 +24,7 @@ const (
 	dashboardWindow  = 30 * 24 * time.Hour
 )
 
-// DeliveryService implements wasched.v1.DeliveryService.
+// DeliveryService implements s223.v1.DeliveryService.
 type DeliveryService struct {
 	q      *sqlc.Queries
 	status accountStatusSource
@@ -32,7 +32,7 @@ type DeliveryService struct {
 	now    func() time.Time
 }
 
-var _ waschedv1connect.DeliveryServiceHandler = (*DeliveryService)(nil)
+var _ s223v1connect.DeliveryServiceHandler = (*DeliveryService)(nil)
 
 // NewDeliveryService creates the service. status and sender may be nil.
 func NewDeliveryService(q *sqlc.Queries, status accountStatusSource, sender Kicker) *DeliveryService {

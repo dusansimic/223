@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { AdminService } from '@/gen/wasched/v1/admin_pb'
+import { AdminService } from '@/gen/s223/v1/admin_pb'
 import { errorMessage } from '@/lib/errors'
 
 interface Props {

@@ -1,7 +1,7 @@
 import { create } from '@bufbuild/protobuf'
 import { expect, test } from 'vitest'
 import { DateSchema } from '@/gen/google/type/date_pb'
-import { LocalTimeSchema, ScheduleKind, ScheduleRuleSchema } from '@/gen/wasched/v1/common_pb'
+import { LocalTimeSchema, ScheduleKind, ScheduleRuleSchema } from '@/gen/s223/v1/common_pb'
 import {
   addTime,
   emptyRuleForm,

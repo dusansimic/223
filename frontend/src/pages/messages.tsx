@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { MessageService, MessageStatus, type MessageSummary } from '@/gen/wasched/v1/message_pb'
+import { MessageService, MessageStatus, type MessageSummary } from '@/gen/s223/v1/message_pb'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime, formatRelative } from '@/lib/format'
 import { invalidate } from '@/lib/query'

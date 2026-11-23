@@ -1,6 +1,6 @@
 import { create } from '@bufbuild/protobuf'
 import { expect, test } from 'vitest'
-import { PairingEventSchema } from '@/gen/wasched/v1/whatsapp_pb'
+import { PairingEventSchema } from '@/gen/s223/v1/whatsapp_pb'
 import {
   formatPairingCode,
   initialPairingState,

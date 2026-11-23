@@ -15,9 +15,9 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 
-	wasv1 "github.com/dusan/wasched/backend/internal/gen/wasched/v1"
-	"github.com/dusan/wasched/backend/internal/gen/wasched/v1/waschedv1connect"
-	"github.com/dusan/wasched/backend/internal/metrics"
+	wasv1 "github.com/dusansimic/223/backend/internal/gen/s223/v1"
+	"github.com/dusansimic/223/backend/internal/gen/s223/v1/s223v1connect"
+	"github.com/dusansimic/223/backend/internal/metrics"
 )
 
 func newM() *metrics.Metrics { return metrics.New(metrics.BuildInfo{Version: "v1", Commit: "abc"}) }
@@ -41,17 +41,17 @@ func TestSenderHelpers(t *testing.T) {
 	s.ObserveLag(2 * time.Second)
 	s.ObserveAttempts(2)
 	require.NoError(t, testutil.CollectAndCompare(s.Attempts, strings.NewReader(`
-# HELP wasched_delivery_attempts Attempts used by a delivery at terminal state.
-# TYPE wasched_delivery_attempts histogram
-wasched_delivery_attempts_bucket{le="1"} 0
-wasched_delivery_attempts_bucket{le="2"} 1
-wasched_delivery_attempts_bucket{le="3"} 1
-wasched_delivery_attempts_bucket{le="4"} 1
-wasched_delivery_attempts_bucket{le="5"} 1
-wasched_delivery_attempts_bucket{le="6"} 1
-wasched_delivery_attempts_bucket{le="+Inf"} 1
-wasched_delivery_attempts_sum 2
-wasched_delivery_attempts_count 1
+# HELP s223_delivery_attempts Attempts used by a delivery at terminal state.
+# TYPE s223_delivery_attempts histogram
+s223_delivery_attempts_bucket{le="1"} 0
+s223_delivery_attempts_bucket{le="2"} 1
+s223_delivery_attempts_bucket{le="3"} 1
+s223_delivery_attempts_bucket{le="4"} 1
+s223_delivery_attempts_bucket{le="5"} 1
+s223_delivery_attempts_bucket{le="6"} 1
+s223_delivery_attempts_bucket{le="+Inf"} 1
+s223_delivery_attempts_sum 2
+s223_delivery_attempts_count 1
 `)))
 	require.Equal(t, 1, testutil.CollectAndCount(s.Lag))
 	require.Equal(t, 2, testutil.CollectAndCount(s.SendDuration))
@@ -96,36 +96,36 @@ func TestWACollector(t *testing.T) {
 	m := newM()
 	m.RegisterWACollector(fakeSource{})
 	require.NoError(t, testutil.GatherAndCompare(m.Reg, strings.NewReader(`
-# HELP wasched_wa_accounts WhatsApp accounts by status.
-# TYPE wasched_wa_accounts gauge
-wasched_wa_accounts{status="banned"} 1
-wasched_wa_accounts{status="connected"} 3
-wasched_wa_accounts{status="connecting"} 0
-wasched_wa_accounts{status="disconnected"} 0
-wasched_wa_accounts{status="logged_out"} 0
-wasched_wa_accounts{status="pairing"} 0
-wasched_wa_accounts{status="unlinked"} 0
-`), "wasched_wa_accounts"))
+# HELP s223_wa_accounts WhatsApp accounts by status.
+# TYPE s223_wa_accounts gauge
+s223_wa_accounts{status="banned"} 1
+s223_wa_accounts{status="connected"} 3
+s223_wa_accounts{status="connecting"} 0
+s223_wa_accounts{status="disconnected"} 0
+s223_wa_accounts{status="logged_out"} 0
+s223_wa_accounts{status="pairing"} 0
+s223_wa_accounts{status="unlinked"} 0
+`), "s223_wa_accounts"))
 }
 
 type authSvc struct {
-	waschedv1connect.UnimplementedAuthServiceHandler
+	s223v1connect.UnimplementedAuthServiceHandler
 }
 
 func TestInterceptor(t *testing.T) {
 	m := newM()
 	server := connect.NewServer(m.Interceptor())
-	waschedv1connect.RegisterAuthServiceHandler(server, authSvc{})
+	s223v1connect.RegisterAuthServiceHandler(server, authSvc{})
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server)
 	ts := httptest.NewServer(mux)
 	t.Cleanup(ts.Close)
 
-	client := waschedv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(ts.Client(), ts.URL)))
+	client := s223v1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(ts.Client(), ts.URL)))
 	_, err := client.Me(context.Background(), &wasv1.MeRequest{})
 	require.Equal(t, connect.CodeUnimplemented, connect.CodeOf(err))
 
-	require.Equal(t, 1.0, testutil.ToFloat64(m.RPC.Requests.WithLabelValues(waschedv1connect.AuthServiceMeProcedure, "unimplemented")))
+	require.Equal(t, 1.0, testutil.ToFloat64(m.RPC.Requests.WithLabelValues(s223v1connect.AuthServiceMeProcedure, "unimplemented")))
 	require.Equal(t, 1, testutil.CollectAndCount(m.RPC.Duration))
 }
 
@@ -145,7 +145,7 @@ func TestServe(t *testing.T) {
 		body = string(b)
 		return resp.StatusCode == 200
 	}, 3*time.Second, 50*time.Millisecond)
-	require.Contains(t, body, "wasched_build_info")
+	require.Contains(t, body, "s223_build_info")
 	cancel()
 	require.NoError(t, <-done)
 }

@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { MessageService, MessageStatus, type Message } from '@/gen/wasched/v1/message_pb'
+import { MessageService, MessageStatus, type Message } from '@/gen/s223/v1/message_pb'
 import { errorMessage } from '@/lib/errors'
 import { invalidate } from '@/lib/query'
 

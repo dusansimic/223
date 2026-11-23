@@ -1,4 +1,4 @@
-// Package metrics owns the Prometheus registry and every wasched_* metric.
+// Package metrics owns the Prometheus registry and every s223_* metric.
 // Components receive small typed structs and never touch label strings.
 package metrics
 
@@ -10,10 +10,10 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 )
 
-// BuildInfo is exported as wasched_build_info.
+// BuildInfo is exported as s223_build_info.
 type BuildInfo struct{ Version, Commit string }
 
-// Delivery results (wasched_deliveries_total{result}).
+// Delivery results (s223_deliveries_total{result}).
 const (
 	ResultSent     = "sent"
 	ResultRetry    = "retry"
@@ -117,7 +117,7 @@ func New(b BuildInfo) *Metrics {
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 
 	info := prometheus.NewGauge(prometheus.GaugeOpts{
-		Name:        "wasched_build_info",
+		Name:        "s223_build_info",
 		Help:        "Build information; always 1.",
 		ConstLabels: prometheus.Labels{"version": b.Version, "commit": b.Commit, "go": runtime.Version()},
 	})
@@ -154,18 +154,18 @@ type SenderMetrics struct {
 func newSenderMetrics(reg prometheus.Registerer) *SenderMetrics {
 	s := &SenderMetrics{
 		Deliveries: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_deliveries_total", Help: "Delivery outcomes by result and reason.",
+			Name: "s223_deliveries_total", Help: "Delivery outcomes by result and reason.",
 		}, []string{"result", "reason"}),
 		SendDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Name: "wasched_send_duration_seconds", Help: "Duration of the WhatsApp send call.",
+			Name: "s223_send_duration_seconds", Help: "Duration of the WhatsApp send call.",
 			Buckets: []float64{0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 90},
 		}, []string{"result"}),
 		Lag: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Name: "wasched_delivery_lag_seconds", Help: "sent_at minus scheduled_for for sent deliveries.",
+			Name: "s223_delivery_lag_seconds", Help: "sent_at minus scheduled_for for sent deliveries.",
 			Buckets: []float64{1, 5, 15, 30, 60, 120, 300, 600, 1800},
 		}),
 		Attempts: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Name: "wasched_delivery_attempts", Help: "Attempts used by a delivery at terminal state.",
+			Name: "s223_delivery_attempts", Help: "Attempts used by a delivery at terminal state.",
 			Buckets: []float64{1, 2, 3, 4, 5, 6},
 		}),
 	}
@@ -213,17 +213,17 @@ type PlannerMetrics struct {
 func newPlannerMetrics(reg prometheus.Registerer) *PlannerMetrics {
 	p := &PlannerMetrics{
 		Runs: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_planner_runs_total", Help: "Planner loop iterations by result.",
+			Name: "s223_planner_runs_total", Help: "Planner loop iterations by result.",
 		}, []string{"result"}),
 		Duration: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Name: "wasched_planner_duration_seconds", Help: "Planner iteration duration.",
+			Name: "s223_planner_duration_seconds", Help: "Planner iteration duration.",
 			Buckets: prometheus.DefBuckets,
 		}),
 		CreatedTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_planner_deliveries_created_total", Help: "Deliveries inserted by the planner.",
+			Name: "s223_planner_deliveries_created_total", Help: "Deliveries inserted by the planner.",
 		}, []string{"status"}),
 		LastSuccess: prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: "wasched_planner_last_success_timestamp_seconds", Help: "Unix time of the last successful planner commit.",
+			Name: "s223_planner_last_success_timestamp_seconds", Help: "Unix time of the last successful planner commit.",
 		}),
 	}
 	reg.MustRegister(p.Runs, p.Duration, p.CreatedTotal, p.LastSuccess)
@@ -257,16 +257,16 @@ type WAMetrics struct {
 func newWAMetrics(reg prometheus.Registerer) *WAMetrics {
 	w := &WAMetrics{
 		Events: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_wa_events_total", Help: "WhatsApp connection events.",
+			Name: "s223_wa_events_total", Help: "WhatsApp connection events.",
 		}, []string{"event"}),
 		PairingTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_wa_pairing_total", Help: "Pairing attempts by method and result.",
+			Name: "s223_wa_pairing_total", Help: "Pairing attempts by method and result.",
 		}, []string{"method", "result"}),
 		GroupSyncTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "wasched_wa_group_sync_total", Help: "Group syncs by result and trigger.",
+			Name: "s223_wa_group_sync_total", Help: "Group syncs by result and trigger.",
 		}, []string{"result", "trigger"}),
 		SyncDuration: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Name: "wasched_wa_group_sync_duration_seconds", Help: "Group sync duration.",
+			Name: "s223_wa_group_sync_duration_seconds", Help: "Group sync duration.",
 			Buckets: prometheus.DefBuckets,
 		}),
 	}
@@ -307,7 +307,7 @@ type AuthMetrics struct {
 
 func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 	a := &AuthMetrics{Logins: prometheus.NewCounterVec(prometheus.CounterOpts{
-		Name: "wasched_auth_logins_total", Help: "Login attempts by result.",
+		Name: "s223_auth_logins_total", Help: "Login attempts by result.",
 	}, []string{"result"})}
 	reg.MustRegister(a.Logins)
 	for _, r := range loginResults {

@@ -2,7 +2,7 @@ import { useMutation } from '@connectrpc/connect-query'
 import { Navigate, useLocation } from 'react-router'
 import { LoginForm } from '@/components/login-form'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { AuthService } from '@/gen/wasched/v1/auth_pb'
+import { AuthService } from '@/gen/s223/v1/auth_pb'
 import { errorMessage } from '@/lib/errors'
 import { useAuth } from '@/stores/auth'
 
@@ -23,7 +23,7 @@ export default function LoginPage() {
     <main className="flex min-h-svh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>wasched</CardTitle>
+          <CardTitle>223</CardTitle>
           <CardDescription>Sign in to schedule WhatsApp group messages</CardDescription>
         </CardHeader>
         <CardContent>

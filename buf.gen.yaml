@@ -4,7 +4,7 @@ managed:
   enabled: true
   override:
     - file_option: go_package_prefix
-      value: github.com/dusan/wasched/backend/internal/gen
+      value: github.com/dusansimic/223/backend/internal/gen
   disable:
     - module: buf.build/bufbuild/protovalidate
     - module: buf.build/googleapis/googleapis
