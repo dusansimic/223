@@ -1,0 +1,39 @@
+# Optional extras: Prometheus and the nightly encrypted backup.
+# Usage (from deploy/):
+#   docker compose -f docker-compose.yml -f docker-compose.extras.yml up -d
+name: "223"
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - promdata:/prometheus
+    networks: [proxy, internal]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.223-prom.rule=Host(`${PROM_HOST}`)
+      - traefik.http.routers.223-prom.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.223-prom.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+      - traefik.http.routers.223-prom.middlewares=223-prom-auth
+      - traefik.http.middlewares.223-prom-auth.basicauth.users=${PROM_BASIC_AUTH}
+      - traefik.http.services.223-prom.loadbalancer.server.port=9090
+
+  backup:                                          # nightly encrypted dump (see backup.sh)
+    image: 223-backup:local
+    build: { context: ., dockerfile: backup.Dockerfile }
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup.sh"]          # pg_dump | age -r $BACKUP_AGE_RECIPIENT > /backups/…; keep 14
+    env_file: .env
+    volumes: [./backup.sh:/backup.sh:ro, ./backups:/backups]
+    networks: [internal]
+    labels: [traefik.enable=false]
+
+volumes: { promdata: {} }
+networks:
+  proxy:    { external: true, name: "${TRAEFIK_NETWORK}" }
+  internal: { internal: true }
