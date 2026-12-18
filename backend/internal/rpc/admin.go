@@ -19,9 +19,23 @@ type AdminService struct{ q *sqlc.Queries }
 func NewAdminService(q *sqlc.Queries) *AdminService { return &AdminService{q: q} }
 
 func adminUser(u sqlc.User, st *sqlc.WaStatus) *wv1.AdminUser {
-	return &wv1.AdminUser{
+	au := &wv1.AdminUser{
 		Id: strconv.FormatInt(u.ID, 10), Username: u.Username, IsAdmin: u.IsAdmin, Timezone: u.Timezone,
 		Disabled: u.Disabled, CreatedAt: ts(u.CreatedAt), WaStatus: accountStatus(st),
+		Locked: u.LockedAt != nil,
+	}
+	if u.LockedAt != nil {
+		au.LockedAt = ts(*u.LockedAt)
+	}
+	return au
+}
+
+func userFromWARow(r sqlc.ListUsersWithWAStatusRow) sqlc.User {
+	return sqlc.User{
+		ID: r.ID, Username: r.Username, PasswordHash: r.PasswordHash, IsAdmin: r.IsAdmin,
+		Disabled: r.Disabled, Timezone: r.Timezone, CreatedAt: r.CreatedAt,
+		FailedLoginCount: r.FailedLoginCount, LoginStrikes: r.LoginStrikes,
+		LoginBackoffUntil: r.LoginBackoffUntil, LockedAt: r.LockedAt,
 	}
 }
 
@@ -33,10 +47,7 @@ func (s *AdminService) ListUsers(ctx context.Context, _ *wv1.ListUsersRequest) (
 	}
 	out := make([]*wv1.AdminUser, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, adminUser(sqlc.User{
-			ID: r.ID, Username: r.Username, PasswordHash: r.PasswordHash, IsAdmin: r.IsAdmin,
-			Disabled: r.Disabled, Timezone: r.Timezone, CreatedAt: r.CreatedAt,
-		}, r.WaStatus))
+		out = append(out, adminUser(userFromWARow(r), r.WaStatus))
 	}
 	return &wv1.ListUsersResponse{Users: out}, nil
 }
@@ -81,10 +92,26 @@ func (s *AdminService) SetUserDisabled(ctx context.Context, req *wv1.SetUserDisa
 	if err != nil {
 		return nil, internalErr(err)
 	}
-	return &wv1.SetUserDisabledResponse{User: adminUser(sqlc.User{
-		ID: r.ID, Username: r.Username, PasswordHash: r.PasswordHash, IsAdmin: r.IsAdmin,
-		Disabled: r.Disabled, Timezone: r.Timezone, CreatedAt: r.CreatedAt,
-	}, r.WaStatus)}, nil
+	return &wv1.SetUserDisabledResponse{User: adminUser(userFromWARow(sqlc.ListUsersWithWAStatusRow(r)), r.WaStatus)}, nil
+}
+
+// UnlockUser clears the lock and any backoff of a user.
+func (s *AdminService) UnlockUser(ctx context.Context, req *wv1.UnlockUserRequest) (*wv1.UnlockUserResponse, error) {
+	id, err := parseID(req.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.q.UnlockUser(ctx, id); err != nil {
+		if isNoRows(err) {
+			return nil, notFound("user")
+		}
+		return nil, internalErr(err)
+	}
+	r, err := s.q.GetUserWithWAStatus(ctx, id)
+	if err != nil {
+		return nil, internalErr(err)
+	}
+	return &wv1.UnlockUserResponse{User: adminUser(userFromWARow(sqlc.ListUsersWithWAStatusRow(r)), r.WaStatus)}, nil
 }
 
 // ResetPassword sets a new password for a user and revokes their sessions.

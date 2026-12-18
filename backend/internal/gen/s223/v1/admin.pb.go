@@ -32,6 +32,8 @@ type AdminUser struct {
 	Disabled      bool                   `protobuf:"varint,5,opt,name=disabled,proto3" json:"disabled,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	WaStatus      AccountStatus          `protobuf:"varint,7,opt,name=wa_status,json=waStatus,proto3,enum=s223.v1.AccountStatus" json:"wa_status,omitempty"`
+	Locked        bool                   `protobuf:"varint,8,opt,name=locked,proto3" json:"locked,omitempty"`
+	LockedAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=locked_at,json=lockedAt,proto3" json:"locked_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -113,6 +115,20 @@ func (x *AdminUser) GetWaStatus() AccountStatus {
 		return x.WaStatus
 	}
 	return AccountStatus_ACCOUNT_STATUS_UNSPECIFIED
+}
+
+func (x *AdminUser) GetLocked() bool {
+	if x != nil {
+		return x.Locked
+	}
+	return false
+}
+
+func (x *AdminUser) GetLockedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LockedAt
+	}
+	return nil
 }
 
 type AdminSession struct {
@@ -495,6 +511,94 @@ func (x *SetUserDisabledResponse) GetUser() *AdminUser {
 	return nil
 }
 
+type UnlockUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlockUserRequest) Reset() {
+	*x = UnlockUserRequest{}
+	mi := &file_s223_v1_admin_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlockUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlockUserRequest) ProtoMessage() {}
+
+func (x *UnlockUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_s223_v1_admin_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlockUserRequest.ProtoReflect.Descriptor instead.
+func (*UnlockUserRequest) Descriptor() ([]byte, []int) {
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UnlockUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UnlockUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *AdminUser             `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlockUserResponse) Reset() {
+	*x = UnlockUserResponse{}
+	mi := &file_s223_v1_admin_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlockUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlockUserResponse) ProtoMessage() {}
+
+func (x *UnlockUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_s223_v1_admin_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlockUserResponse.ProtoReflect.Descriptor instead.
+func (*UnlockUserResponse) Descriptor() ([]byte, []int) {
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UnlockUserResponse) GetUser() *AdminUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type ResetPasswordRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -505,7 +609,7 @@ type ResetPasswordRequest struct {
 
 func (x *ResetPasswordRequest) Reset() {
 	*x = ResetPasswordRequest{}
-	mi := &file_s223_v1_admin_proto_msgTypes[8]
+	mi := &file_s223_v1_admin_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -517,7 +621,7 @@ func (x *ResetPasswordRequest) String() string {
 func (*ResetPasswordRequest) ProtoMessage() {}
 
 func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[8]
+	mi := &file_s223_v1_admin_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -530,7 +634,7 @@ func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{8}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ResetPasswordRequest) GetUserId() string {
@@ -555,7 +659,7 @@ type ResetPasswordResponse struct {
 
 func (x *ResetPasswordResponse) Reset() {
 	*x = ResetPasswordResponse{}
-	mi := &file_s223_v1_admin_proto_msgTypes[9]
+	mi := &file_s223_v1_admin_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -567,7 +671,7 @@ func (x *ResetPasswordResponse) String() string {
 func (*ResetPasswordResponse) ProtoMessage() {}
 
 func (x *ResetPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[9]
+	mi := &file_s223_v1_admin_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -580,7 +684,7 @@ func (x *ResetPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetPasswordResponse.ProtoReflect.Descriptor instead.
 func (*ResetPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{9}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{11}
 }
 
 type ListSessionsRequest struct {
@@ -593,7 +697,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_s223_v1_admin_proto_msgTypes[10]
+	mi := &file_s223_v1_admin_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +709,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[10]
+	mi := &file_s223_v1_admin_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +722,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{10}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListSessionsRequest) GetUserId() string {
@@ -637,7 +741,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_s223_v1_admin_proto_msgTypes[11]
+	mi := &file_s223_v1_admin_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -649,7 +753,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[11]
+	mi := &file_s223_v1_admin_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -662,7 +766,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{11}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListSessionsResponse) GetSessions() []*AdminSession {
@@ -681,7 +785,7 @@ type RevokeSessionRequest struct {
 
 func (x *RevokeSessionRequest) Reset() {
 	*x = RevokeSessionRequest{}
-	mi := &file_s223_v1_admin_proto_msgTypes[12]
+	mi := &file_s223_v1_admin_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -693,7 +797,7 @@ func (x *RevokeSessionRequest) String() string {
 func (*RevokeSessionRequest) ProtoMessage() {}
 
 func (x *RevokeSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[12]
+	mi := &file_s223_v1_admin_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -706,7 +810,7 @@ func (x *RevokeSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionRequest.ProtoReflect.Descriptor instead.
 func (*RevokeSessionRequest) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{12}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RevokeSessionRequest) GetId() string {
@@ -724,7 +828,7 @@ type RevokeSessionResponse struct {
 
 func (x *RevokeSessionResponse) Reset() {
 	*x = RevokeSessionResponse{}
-	mi := &file_s223_v1_admin_proto_msgTypes[13]
+	mi := &file_s223_v1_admin_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -736,7 +840,7 @@ func (x *RevokeSessionResponse) String() string {
 func (*RevokeSessionResponse) ProtoMessage() {}
 
 func (x *RevokeSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[13]
+	mi := &file_s223_v1_admin_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -749,7 +853,7 @@ func (x *RevokeSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionResponse.ProtoReflect.Descriptor instead.
 func (*RevokeSessionResponse) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{13}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{15}
 }
 
 type RevokeAllSessionsRequest struct {
@@ -761,7 +865,7 @@ type RevokeAllSessionsRequest struct {
 
 func (x *RevokeAllSessionsRequest) Reset() {
 	*x = RevokeAllSessionsRequest{}
-	mi := &file_s223_v1_admin_proto_msgTypes[14]
+	mi := &file_s223_v1_admin_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +877,7 @@ func (x *RevokeAllSessionsRequest) String() string {
 func (*RevokeAllSessionsRequest) ProtoMessage() {}
 
 func (x *RevokeAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[14]
+	mi := &file_s223_v1_admin_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +890,7 @@ func (x *RevokeAllSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*RevokeAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{14}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RevokeAllSessionsRequest) GetUserId() string {
@@ -805,7 +909,7 @@ type RevokeAllSessionsResponse struct {
 
 func (x *RevokeAllSessionsResponse) Reset() {
 	*x = RevokeAllSessionsResponse{}
-	mi := &file_s223_v1_admin_proto_msgTypes[15]
+	mi := &file_s223_v1_admin_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -817,7 +921,7 @@ func (x *RevokeAllSessionsResponse) String() string {
 func (*RevokeAllSessionsResponse) ProtoMessage() {}
 
 func (x *RevokeAllSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_s223_v1_admin_proto_msgTypes[15]
+	mi := &file_s223_v1_admin_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -830,7 +934,7 @@ func (x *RevokeAllSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeAllSessionsResponse.ProtoReflect.Descriptor instead.
 func (*RevokeAllSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_s223_v1_admin_proto_rawDescGZIP(), []int{15}
+	return file_s223_v1_admin_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RevokeAllSessionsResponse) GetCount() int32 {
@@ -844,7 +948,7 @@ var File_s223_v1_admin_proto protoreflect.FileDescriptor
 
 const file_s223_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x13s223/v1/admin.proto\x12\as223.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16s223/v1/whatsapp.proto\"\xfa\x01\n" +
+	"\x13s223/v1/admin.proto\x12\as223.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16s223/v1/whatsapp.proto\"\xcb\x02\n" +
 	"\tAdminUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x19\n" +
@@ -853,7 +957,9 @@ const file_s223_v1_admin_proto_rawDesc = "" +
 	"\bdisabled\x18\x05 \x01(\bR\bdisabled\x129\n" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x123\n" +
-	"\twa_status\x18\a \x01(\x0e2\x16.s223.v1.AccountStatusR\bwaStatus\"\xb6\x02\n" +
+	"\twa_status\x18\a \x01(\x0e2\x16.s223.v1.AccountStatusR\bwaStatus\x12\x16\n" +
+	"\x06locked\x18\b \x01(\bR\x06locked\x127\n" +
+	"\tlocked_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\blockedAt\"\xb6\x02\n" +
 	"\fAdminSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1a\n" +
@@ -882,6 +988,10 @@ const file_s223_v1_admin_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06userId\x12\x1a\n" +
 	"\bdisabled\x18\x02 \x01(\bR\bdisabled\"A\n" +
 	"\x17SetUserDisabledResponse\x12&\n" +
+	"\x04user\x18\x01 \x01(\v2\x12.s223.v1.AdminUserR\x04user\"5\n" +
+	"\x11UnlockUserRequest\x12 \n" +
+	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06userId\"<\n" +
+	"\x12UnlockUserResponse\x12&\n" +
 	"\x04user\x18\x01 \x01(\v2\x12.s223.v1.AdminUserR\x04user\"g\n" +
 	"\x14ResetPasswordRequest\x12 \n" +
 	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06userId\x12-\n" +
@@ -902,12 +1012,14 @@ const file_s223_v1_admin_proto_rawDesc = "" +
 	"\x18RevokeAllSessionsRequest\x12 \n" +
 	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06userId\"1\n" +
 	"\x19RevokeAllSessionsResponse\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x05R\x05count2\xb8\x04\n" +
+	"\x05count\x18\x01 \x01(\x05R\x05count2\xff\x04\n" +
 	"\fAdminService\x12B\n" +
 	"\tListUsers\x12\x19.s223.v1.ListUsersRequest\x1a\x1a.s223.v1.ListUsersResponse\x12E\n" +
 	"\n" +
 	"CreateUser\x12\x1a.s223.v1.CreateUserRequest\x1a\x1b.s223.v1.CreateUserResponse\x12T\n" +
-	"\x0fSetUserDisabled\x12\x1f.s223.v1.SetUserDisabledRequest\x1a .s223.v1.SetUserDisabledResponse\x12N\n" +
+	"\x0fSetUserDisabled\x12\x1f.s223.v1.SetUserDisabledRequest\x1a .s223.v1.SetUserDisabledResponse\x12E\n" +
+	"\n" +
+	"UnlockUser\x12\x1a.s223.v1.UnlockUserRequest\x1a\x1b.s223.v1.UnlockUserResponse\x12N\n" +
 	"\rResetPassword\x12\x1d.s223.v1.ResetPasswordRequest\x1a\x1e.s223.v1.ResetPasswordResponse\x12K\n" +
 	"\fListSessions\x12\x1c.s223.v1.ListSessionsRequest\x1a\x1d.s223.v1.ListSessionsResponse\x12N\n" +
 	"\rRevokeSession\x12\x1d.s223.v1.RevokeSessionRequest\x1a\x1e.s223.v1.RevokeSessionResponse\x12Z\n" +
@@ -927,7 +1039,7 @@ func file_s223_v1_admin_proto_rawDescGZIP() []byte {
 	return file_s223_v1_admin_proto_rawDescData
 }
 
-var file_s223_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_s223_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_s223_v1_admin_proto_goTypes = []any{
 	(*AdminUser)(nil),                 // 0: s223.v1.AdminUser
 	(*AdminSession)(nil),              // 1: s223.v1.AdminSession
@@ -937,46 +1049,52 @@ var file_s223_v1_admin_proto_goTypes = []any{
 	(*CreateUserResponse)(nil),        // 5: s223.v1.CreateUserResponse
 	(*SetUserDisabledRequest)(nil),    // 6: s223.v1.SetUserDisabledRequest
 	(*SetUserDisabledResponse)(nil),   // 7: s223.v1.SetUserDisabledResponse
-	(*ResetPasswordRequest)(nil),      // 8: s223.v1.ResetPasswordRequest
-	(*ResetPasswordResponse)(nil),     // 9: s223.v1.ResetPasswordResponse
-	(*ListSessionsRequest)(nil),       // 10: s223.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),      // 11: s223.v1.ListSessionsResponse
-	(*RevokeSessionRequest)(nil),      // 12: s223.v1.RevokeSessionRequest
-	(*RevokeSessionResponse)(nil),     // 13: s223.v1.RevokeSessionResponse
-	(*RevokeAllSessionsRequest)(nil),  // 14: s223.v1.RevokeAllSessionsRequest
-	(*RevokeAllSessionsResponse)(nil), // 15: s223.v1.RevokeAllSessionsResponse
-	(*timestamppb.Timestamp)(nil),     // 16: google.protobuf.Timestamp
-	(AccountStatus)(0),                // 17: s223.v1.AccountStatus
+	(*UnlockUserRequest)(nil),         // 8: s223.v1.UnlockUserRequest
+	(*UnlockUserResponse)(nil),        // 9: s223.v1.UnlockUserResponse
+	(*ResetPasswordRequest)(nil),      // 10: s223.v1.ResetPasswordRequest
+	(*ResetPasswordResponse)(nil),     // 11: s223.v1.ResetPasswordResponse
+	(*ListSessionsRequest)(nil),       // 12: s223.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),      // 13: s223.v1.ListSessionsResponse
+	(*RevokeSessionRequest)(nil),      // 14: s223.v1.RevokeSessionRequest
+	(*RevokeSessionResponse)(nil),     // 15: s223.v1.RevokeSessionResponse
+	(*RevokeAllSessionsRequest)(nil),  // 16: s223.v1.RevokeAllSessionsRequest
+	(*RevokeAllSessionsResponse)(nil), // 17: s223.v1.RevokeAllSessionsResponse
+	(*timestamppb.Timestamp)(nil),     // 18: google.protobuf.Timestamp
+	(AccountStatus)(0),                // 19: s223.v1.AccountStatus
 }
 var file_s223_v1_admin_proto_depIdxs = []int32{
-	16, // 0: s223.v1.AdminUser.created_at:type_name -> google.protobuf.Timestamp
-	17, // 1: s223.v1.AdminUser.wa_status:type_name -> s223.v1.AccountStatus
-	16, // 2: s223.v1.AdminSession.created_at:type_name -> google.protobuf.Timestamp
-	16, // 3: s223.v1.AdminSession.last_seen_at:type_name -> google.protobuf.Timestamp
-	16, // 4: s223.v1.AdminSession.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 5: s223.v1.ListUsersResponse.users:type_name -> s223.v1.AdminUser
-	0,  // 6: s223.v1.CreateUserResponse.user:type_name -> s223.v1.AdminUser
-	0,  // 7: s223.v1.SetUserDisabledResponse.user:type_name -> s223.v1.AdminUser
-	1,  // 8: s223.v1.ListSessionsResponse.sessions:type_name -> s223.v1.AdminSession
-	2,  // 9: s223.v1.AdminService.ListUsers:input_type -> s223.v1.ListUsersRequest
-	4,  // 10: s223.v1.AdminService.CreateUser:input_type -> s223.v1.CreateUserRequest
-	6,  // 11: s223.v1.AdminService.SetUserDisabled:input_type -> s223.v1.SetUserDisabledRequest
-	8,  // 12: s223.v1.AdminService.ResetPassword:input_type -> s223.v1.ResetPasswordRequest
-	10, // 13: s223.v1.AdminService.ListSessions:input_type -> s223.v1.ListSessionsRequest
-	12, // 14: s223.v1.AdminService.RevokeSession:input_type -> s223.v1.RevokeSessionRequest
-	14, // 15: s223.v1.AdminService.RevokeAllSessions:input_type -> s223.v1.RevokeAllSessionsRequest
-	3,  // 16: s223.v1.AdminService.ListUsers:output_type -> s223.v1.ListUsersResponse
-	5,  // 17: s223.v1.AdminService.CreateUser:output_type -> s223.v1.CreateUserResponse
-	7,  // 18: s223.v1.AdminService.SetUserDisabled:output_type -> s223.v1.SetUserDisabledResponse
-	9,  // 19: s223.v1.AdminService.ResetPassword:output_type -> s223.v1.ResetPasswordResponse
-	11, // 20: s223.v1.AdminService.ListSessions:output_type -> s223.v1.ListSessionsResponse
-	13, // 21: s223.v1.AdminService.RevokeSession:output_type -> s223.v1.RevokeSessionResponse
-	15, // 22: s223.v1.AdminService.RevokeAllSessions:output_type -> s223.v1.RevokeAllSessionsResponse
-	16, // [16:23] is the sub-list for method output_type
-	9,  // [9:16] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	18, // 0: s223.v1.AdminUser.created_at:type_name -> google.protobuf.Timestamp
+	19, // 1: s223.v1.AdminUser.wa_status:type_name -> s223.v1.AccountStatus
+	18, // 2: s223.v1.AdminUser.locked_at:type_name -> google.protobuf.Timestamp
+	18, // 3: s223.v1.AdminSession.created_at:type_name -> google.protobuf.Timestamp
+	18, // 4: s223.v1.AdminSession.last_seen_at:type_name -> google.protobuf.Timestamp
+	18, // 5: s223.v1.AdminSession.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 6: s223.v1.ListUsersResponse.users:type_name -> s223.v1.AdminUser
+	0,  // 7: s223.v1.CreateUserResponse.user:type_name -> s223.v1.AdminUser
+	0,  // 8: s223.v1.SetUserDisabledResponse.user:type_name -> s223.v1.AdminUser
+	0,  // 9: s223.v1.UnlockUserResponse.user:type_name -> s223.v1.AdminUser
+	1,  // 10: s223.v1.ListSessionsResponse.sessions:type_name -> s223.v1.AdminSession
+	2,  // 11: s223.v1.AdminService.ListUsers:input_type -> s223.v1.ListUsersRequest
+	4,  // 12: s223.v1.AdminService.CreateUser:input_type -> s223.v1.CreateUserRequest
+	6,  // 13: s223.v1.AdminService.SetUserDisabled:input_type -> s223.v1.SetUserDisabledRequest
+	8,  // 14: s223.v1.AdminService.UnlockUser:input_type -> s223.v1.UnlockUserRequest
+	10, // 15: s223.v1.AdminService.ResetPassword:input_type -> s223.v1.ResetPasswordRequest
+	12, // 16: s223.v1.AdminService.ListSessions:input_type -> s223.v1.ListSessionsRequest
+	14, // 17: s223.v1.AdminService.RevokeSession:input_type -> s223.v1.RevokeSessionRequest
+	16, // 18: s223.v1.AdminService.RevokeAllSessions:input_type -> s223.v1.RevokeAllSessionsRequest
+	3,  // 19: s223.v1.AdminService.ListUsers:output_type -> s223.v1.ListUsersResponse
+	5,  // 20: s223.v1.AdminService.CreateUser:output_type -> s223.v1.CreateUserResponse
+	7,  // 21: s223.v1.AdminService.SetUserDisabled:output_type -> s223.v1.SetUserDisabledResponse
+	9,  // 22: s223.v1.AdminService.UnlockUser:output_type -> s223.v1.UnlockUserResponse
+	11, // 23: s223.v1.AdminService.ResetPassword:output_type -> s223.v1.ResetPasswordResponse
+	13, // 24: s223.v1.AdminService.ListSessions:output_type -> s223.v1.ListSessionsResponse
+	15, // 25: s223.v1.AdminService.RevokeSession:output_type -> s223.v1.RevokeSessionResponse
+	17, // 26: s223.v1.AdminService.RevokeAllSessions:output_type -> s223.v1.RevokeAllSessionsResponse
+	19, // [19:27] is the sub-list for method output_type
+	11, // [11:19] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_s223_v1_admin_proto_init() }
@@ -985,14 +1103,14 @@ func file_s223_v1_admin_proto_init() {
 		return
 	}
 	file_s223_v1_whatsapp_proto_init()
-	file_s223_v1_admin_proto_msgTypes[10].OneofWrappers = []any{}
+	file_s223_v1_admin_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_s223_v1_admin_proto_rawDesc), len(file_s223_v1_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

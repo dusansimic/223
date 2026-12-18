@@ -31,6 +31,8 @@ const (
 	// AdminServiceSetUserDisabledProcedure is the procedure name of the AdminService's SetUserDisabled
 	// RPC.
 	AdminServiceSetUserDisabledProcedure = "/s223.v1.AdminService/SetUserDisabled"
+	// AdminServiceUnlockUserProcedure is the procedure name of the AdminService's UnlockUser RPC.
+	AdminServiceUnlockUserProcedure = "/s223.v1.AdminService/UnlockUser"
 	// AdminServiceResetPasswordProcedure is the procedure name of the AdminService's ResetPassword RPC.
 	AdminServiceResetPasswordProcedure = "/s223.v1.AdminService/ResetPassword"
 	// AdminServiceListSessionsProcedure is the procedure name of the AdminService's ListSessions RPC.
@@ -62,6 +64,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_s223_v1_admin_proto.Services().ByName("AdminService").Methods().ByName("SetUserDisabled"),
 			Procedure:  AdminServiceSetUserDisabledProcedure,
+		}
+	})
+	adminServiceUnlockUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_s223_v1_admin_proto.Services().ByName("AdminService").Methods().ByName("UnlockUser"),
+			Procedure:  AdminServiceUnlockUserProcedure,
 		}
 	})
 	adminServiceResetPasswordSpec = sync.OnceValue(func() connect.Spec {
@@ -99,6 +108,7 @@ type AdminServiceClient interface {
 	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)
 	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
 	SetUserDisabled(context.Context, *v1.SetUserDisabledRequest) (*v1.SetUserDisabledResponse, error)
+	UnlockUser(context.Context, *v1.UnlockUserRequest) (*v1.UnlockUserResponse, error)
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
 	RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error)
@@ -116,6 +126,7 @@ type AdminServiceHandler interface {
 	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)
 	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
 	SetUserDisabled(context.Context, *v1.SetUserDisabledRequest) (*v1.SetUserDisabledResponse, error)
+	UnlockUser(context.Context, *v1.UnlockUserRequest) (*v1.UnlockUserResponse, error)
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
 	RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error)
@@ -129,6 +140,7 @@ func RegisterAdminServiceHandler(server *connect.Server, svc AdminServiceHandler
 		connect.Method{Spec: adminServiceListUsersSpec(), Handler: adapter.listUsers},
 		connect.Method{Spec: adminServiceCreateUserSpec(), Handler: adapter.createUser},
 		connect.Method{Spec: adminServiceSetUserDisabledSpec(), Handler: adapter.setUserDisabled},
+		connect.Method{Spec: adminServiceUnlockUserSpec(), Handler: adapter.unlockUser},
 		connect.Method{Spec: adminServiceResetPasswordSpec(), Handler: adapter.resetPassword},
 		connect.Method{Spec: adminServiceListSessionsSpec(), Handler: adapter.listSessions},
 		connect.Method{Spec: adminServiceRevokeSessionSpec(), Handler: adapter.revokeSession},
@@ -149,6 +161,10 @@ func (UnimplementedAdminServiceHandler) CreateUser(context.Context, *v1.CreateUs
 
 func (UnimplementedAdminServiceHandler) SetUserDisabled(context.Context, *v1.SetUserDisabledRequest) (*v1.SetUserDisabledResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "s223.v1.AdminService.SetUserDisabled is not implemented")
+}
+
+func (UnimplementedAdminServiceHandler) UnlockUser(context.Context, *v1.UnlockUserRequest) (*v1.UnlockUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "s223.v1.AdminService.UnlockUser is not implemented")
 }
 
 func (UnimplementedAdminServiceHandler) ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
@@ -190,6 +206,14 @@ func (c *adminServiceClient) CreateUser(ctx context.Context, req *v1.CreateUserR
 func (c *adminServiceClient) SetUserDisabled(ctx context.Context, req *v1.SetUserDisabledRequest) (*v1.SetUserDisabledResponse, error) {
 	var res v1.SetUserDisabledResponse
 	if err := c.client.CallUnary(ctx, adminServiceSetUserDisabledSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *adminServiceClient) UnlockUser(ctx context.Context, req *v1.UnlockUserRequest) (*v1.UnlockUserResponse, error) {
+	var res v1.UnlockUserResponse
+	if err := c.client.CallUnary(ctx, adminServiceUnlockUserSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -259,6 +283,18 @@ func (h adminServiceHandler) setUserDisabled(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.SetUserDisabled(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h adminServiceHandler) unlockUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UnlockUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UnlockUser(ctx, &req)
 	if err != nil {
 		return err
 	}

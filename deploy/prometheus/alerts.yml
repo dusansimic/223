@@ -33,3 +33,7 @@ groups:
         expr: increase(s223_wa_events_total{event="logged_out"}[15m]) > 0
         labels: { severity: warning }
         annotations: { summary: "A WhatsApp account was logged out (unlinked from the phone)" }
+      - alert: LoginLockout
+        expr: increase(s223_auth_lockouts_total[15m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "An account was locked after too many failed sign-in attempts" }

@@ -4,7 +4,7 @@ export function errorMessage(err: unknown, fallback = 'Something went wrong'): s
   const e = ConnectError.from(err)
   switch (e.code) {
     case Code.ResourceExhausted:
-      return 'Too many attempts, try again in a minute'
+      return e.rawMessage || 'Too many attempts, try again in a minute'
     case Code.Unauthenticated:
       return e.rawMessage || 'Invalid credentials'
     case Code.Unavailable:

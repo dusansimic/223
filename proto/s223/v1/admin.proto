@@ -11,6 +11,7 @@ service AdminService {
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
   rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+  rpc UnlockUser(UnlockUserRequest) returns (UnlockUserResponse);
   rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
   rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
@@ -25,6 +26,8 @@ message AdminUser {
   bool disabled = 5;
   google.protobuf.Timestamp created_at = 6;
   AccountStatus wa_status = 7;
+  bool locked = 8;
+  google.protobuf.Timestamp locked_at = 9;
 }
 
 message AdminSession {
@@ -67,6 +70,14 @@ message SetUserDisabledRequest {
 }
 
 message SetUserDisabledResponse {
+  AdminUser user = 1;
+}
+
+message UnlockUserRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message UnlockUserResponse {
   AdminUser user = 1;
 }
 
