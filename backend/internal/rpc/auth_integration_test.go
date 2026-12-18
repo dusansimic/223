@@ -2,13 +2,16 @@ package rpc_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
@@ -26,10 +29,11 @@ import (
 const testPassword = "correct horse battery"
 
 type env struct {
-	q   *sqlc.Queries
-	m   *metrics.Metrics
-	url string
-	ts  *httptest.Server
+	pool *pgxpool.Pool
+	q    *sqlc.Queries
+	m    *metrics.Metrics
+	url  string
+	ts   *httptest.Server
 }
 
 type originRT struct{ origin string }
@@ -41,6 +45,11 @@ func (o originRT) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func setup(t *testing.T, publicOrigin string) *env {
+	t.Helper()
+	return setupWith(t, publicOrigin, rpc.AuthOptions{})
+}
+
+func setupWith(t *testing.T, publicOrigin string, opts rpc.AuthOptions) *env {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("integration test (needs docker)")
@@ -67,7 +76,7 @@ func setup(t *testing.T, publicOrigin string) *env {
 	val, err := rpc.ValidationInterceptor()
 	require.NoError(t, err)
 	server := connect.NewServer(m.Interceptor(), val, auth.NewInterceptor(store, publicOrigin).ServerInterceptor())
-	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, m.Auth))
+	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, m.Auth, opts))
 	s223v1connect.RegisterAdminServiceHandler(server, rpc.NewAdminService(q))
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, server, connecthttp.WithRequireConnectProtocolHeader())
@@ -75,7 +84,7 @@ func setup(t *testing.T, publicOrigin string) *env {
 	require.NoError(t, err)
 	ts := httptest.NewServer(auth.ClientInfoMiddleware(trust, mux))
 	t.Cleanup(ts.Close)
-	return &env{q: q, m: m, url: ts.URL, ts: ts}
+	return &env{pool: pool, q: q, m: m, url: ts.URL, ts: ts}
 }
 
 func (e *env) addUser(t *testing.T, name string, admin bool) sqlc.User {
@@ -256,8 +265,9 @@ func TestLoginRateLimit(t *testing.T) {
 	e.addUser(t, "alice", false)
 	ac, _ := e.clients(e.httpClient(t, nil))
 
-	for range 5 {
-		_, err := ac.Login(ctx, &wv1.LoginRequest{Username: "alice", Password: "wrong password"})
+	// Unknown usernames hit only the in-memory limiter (no per-user backoff).
+	for i := range 5 {
+		_, err := ac.Login(ctx, &wv1.LoginRequest{Username: fmt.Sprintf("ghost%d", i), Password: "wrong password"})
 		require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 	}
 	// Even the right password is now throttled.
@@ -272,4 +282,114 @@ func TestUnknownUserBadCredentials(t *testing.T) {
 	ac, _ := e.clients(e.httpClient(t, nil))
 	_, err := ac.Login(context.Background(), &wv1.LoginRequest{Username: "ghost", Password: "whatever"})
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
+}
+
+func (e *env) wrongLogin(t *testing.T, ac s223v1connect.AuthServiceClient, name string) connect.Code {
+	t.Helper()
+	_, err := ac.Login(context.Background(), &wv1.LoginRequest{Username: name, Password: "wrong password"})
+	require.Error(t, err)
+	return connect.CodeOf(err)
+}
+
+func (e *env) endBackoff(t *testing.T, id int64) {
+	t.Helper()
+	_, err := e.pool.Exec(context.Background(), "UPDATE users SET login_backoff_until = now() - interval '1 second' WHERE id = $1", id)
+	require.NoError(t, err)
+}
+
+func TestLoginBackoffAndLock(t *testing.T) {
+	e := setupWith(t, "", rpc.AuthOptions{FailuresPerMinute: 100})
+	ctx := context.Background()
+	u := e.addUser(t, "alice", false)
+	ac, _ := e.clients(e.httpClient(t, nil))
+
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	// The 3rd wrong password starts the backoff.
+	_, err := ac.Login(ctx, &wv1.LoginRequest{Username: "alice", Password: "wrong password"})
+	require.Equal(t, connect.CodeResourceExhausted, connect.CodeOf(err))
+	require.Contains(t, err.Error(), "try again in 60 s")
+	// The right password is refused during the backoff.
+	_, err = ac.Login(ctx, &wv1.LoginRequest{Username: "alice", Password: testPassword})
+	require.Equal(t, connect.CodeResourceExhausted, connect.CodeOf(err))
+
+	e.endBackoff(t, u.ID)
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	// The 3rd wrong password of the 2nd backoff locks the account.
+	require.Equal(t, connect.CodePermissionDenied, e.wrongLogin(t, ac, "alice"))
+	_, err = ac.Login(ctx, &wv1.LoginRequest{Username: "alice", Password: testPassword})
+	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
+	require.Contains(t, err.Error(), "locked")
+
+	count := func(r string) float64 { return testutil.ToFloat64(e.m.Auth.Logins.WithLabelValues(r)) }
+	require.Equal(t, 6.0, count(metrics.LoginBadCredentials))
+	require.Equal(t, 1.0, count(metrics.LoginBackoff))
+	require.Equal(t, 1.0, count(metrics.LoginLocked))
+	require.Equal(t, 1.0, testutil.ToFloat64(e.m.Auth.Lockouts))
+
+	// The CLI query unlocks the account.
+	got, err := e.q.UnlockUserByUsername(ctx, "alice")
+	require.NoError(t, err)
+	require.Nil(t, got.LockedAt)
+	login(t, ac, "alice")
+}
+
+func TestLoginSuccessResetsFailures(t *testing.T) {
+	e := setupWith(t, "", rpc.AuthOptions{FailuresPerMinute: 100})
+	u := e.addUser(t, "alice", false)
+	ac, _ := e.clients(e.httpClient(t, nil))
+
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	login(t, ac, "alice")
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+
+	// One backoff, waited out, then a success resets the strikes.
+	require.Equal(t, connect.CodeResourceExhausted, e.wrongLogin(t, ac, "alice"))
+	e.endBackoff(t, u.ID)
+	login(t, ac, "alice")
+	for range 2 {
+		require.Equal(t, connect.CodeUnauthenticated, e.wrongLogin(t, ac, "alice"))
+	}
+	require.Equal(t, connect.CodeResourceExhausted, e.wrongLogin(t, ac, "alice"), "backoff again, not a lock")
+}
+
+func TestAdminUnlockUser(t *testing.T) {
+	e := setupWith(t, "", rpc.AuthOptions{FailuresPerMinute: 100})
+	ctx := context.Background()
+	u := e.addUser(t, "alice", false)
+	e.addUser(t, "root", true)
+	_, err := e.pool.Exec(ctx, "UPDATE users SET locked_at = now(), login_strikes = 2 WHERE id = $1", u.ID)
+	require.NoError(t, err)
+
+	aac, aadm := e.clients(e.httpClient(t, nil))
+	login(t, aac, "root")
+	list := func() *wv1.AdminUser {
+		res, err := aadm.ListUsers(ctx, &wv1.ListUsersRequest{})
+		require.NoError(t, err)
+		for _, x := range res.GetUsers() {
+			if x.GetUsername() == "alice" {
+				return x
+			}
+		}
+		t.Fatal("alice not listed")
+		return nil
+	}
+	require.True(t, list().GetLocked())
+	require.NotNil(t, list().GetLockedAt())
+
+	res, err := aadm.UnlockUser(ctx, &wv1.UnlockUserRequest{UserId: strconv.FormatInt(u.ID, 10)})
+	require.NoError(t, err)
+	require.False(t, res.GetUser().GetLocked())
+	require.False(t, list().GetLocked())
+
+	uac, uadm := e.clients(e.httpClient(t, nil))
+	login(t, uac, "alice")
+
+	_, err = aadm.UnlockUser(ctx, &wv1.UnlockUserRequest{UserId: "999999"})
+	require.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
+	_, err = uadm.UnlockUser(ctx, &wv1.UnlockUserRequest{UserId: strconv.FormatInt(u.ID, 10)})
+	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 }

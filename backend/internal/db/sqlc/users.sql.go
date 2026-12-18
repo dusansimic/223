@@ -8,6 +8,8 @@ package sqlc
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const countUsers = `-- name: CountUsers :one
@@ -24,7 +26,7 @@ func (q *Queries) CountUsers(ctx context.Context) (int64, error) {
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (username, password_hash, is_admin)
 VALUES ($1, $2, $3)
-RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at
+RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at
 `
 
 type CreateUserParams struct {
@@ -44,12 +46,16 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 	)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, username, password_hash, is_admin, disabled, timezone, created_at FROM users WHERE id = $1
+SELECT id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
@@ -63,12 +69,16 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 	)
 	return i, err
 }
 
 const getUserByUsername = `-- name: GetUserByUsername :one
-SELECT id, username, password_hash, is_admin, disabled, timezone, created_at FROM users WHERE username = $1
+SELECT id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at FROM users WHERE username = $1
 `
 
 func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User, error) {
@@ -82,26 +92,34 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 	)
 	return i, err
 }
 
 const getUserWithWAStatus = `-- name: GetUserWithWAStatus :one
-SELECT u.id, u.username, u.password_hash, u.is_admin, u.disabled, u.timezone, u.created_at, a.status AS wa_status
+SELECT u.id, u.username, u.password_hash, u.is_admin, u.disabled, u.timezone, u.created_at, u.failed_login_count, u.login_strikes, u.login_backoff_until, u.locked_at, a.status AS wa_status
 FROM users u
 LEFT JOIN wa_accounts a ON a.user_id = u.id
 WHERE u.id = $1
 `
 
 type GetUserWithWAStatusRow struct {
-	ID           int64
-	Username     string
-	PasswordHash string
-	IsAdmin      bool
-	Disabled     bool
-	Timezone     string
-	CreatedAt    time.Time
-	WaStatus     *WaStatus
+	ID                int64
+	Username          string
+	PasswordHash      string
+	IsAdmin           bool
+	Disabled          bool
+	Timezone          string
+	CreatedAt         time.Time
+	FailedLoginCount  int32
+	LoginStrikes      int32
+	LoginBackoffUntil *time.Time
+	LockedAt          *time.Time
+	WaStatus          *WaStatus
 }
 
 func (q *Queries) GetUserWithWAStatus(ctx context.Context, id int64) (GetUserWithWAStatusRow, error) {
@@ -115,13 +133,17 @@ func (q *Queries) GetUserWithWAStatus(ctx context.Context, id int64) (GetUserWit
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 		&i.WaStatus,
 	)
 	return i, err
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, username, password_hash, is_admin, disabled, timezone, created_at FROM users ORDER BY id
+SELECT id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at FROM users ORDER BY id
 `
 
 func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
@@ -141,6 +163,10 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 			&i.Disabled,
 			&i.Timezone,
 			&i.CreatedAt,
+			&i.FailedLoginCount,
+			&i.LoginStrikes,
+			&i.LoginBackoffUntil,
+			&i.LockedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -153,21 +179,25 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 }
 
 const listUsersWithWAStatus = `-- name: ListUsersWithWAStatus :many
-SELECT u.id, u.username, u.password_hash, u.is_admin, u.disabled, u.timezone, u.created_at, a.status AS wa_status
+SELECT u.id, u.username, u.password_hash, u.is_admin, u.disabled, u.timezone, u.created_at, u.failed_login_count, u.login_strikes, u.login_backoff_until, u.locked_at, a.status AS wa_status
 FROM users u
 LEFT JOIN wa_accounts a ON a.user_id = u.id
 ORDER BY u.id
 `
 
 type ListUsersWithWAStatusRow struct {
-	ID           int64
-	Username     string
-	PasswordHash string
-	IsAdmin      bool
-	Disabled     bool
-	Timezone     string
-	CreatedAt    time.Time
-	WaStatus     *WaStatus
+	ID                int64
+	Username          string
+	PasswordHash      string
+	IsAdmin           bool
+	Disabled          bool
+	Timezone          string
+	CreatedAt         time.Time
+	FailedLoginCount  int32
+	LoginStrikes      int32
+	LoginBackoffUntil *time.Time
+	LockedAt          *time.Time
+	WaStatus          *WaStatus
 }
 
 func (q *Queries) ListUsersWithWAStatus(ctx context.Context) ([]ListUsersWithWAStatusRow, error) {
@@ -187,6 +217,10 @@ func (q *Queries) ListUsersWithWAStatus(ctx context.Context) ([]ListUsersWithWAS
 			&i.Disabled,
 			&i.Timezone,
 			&i.CreatedAt,
+			&i.FailedLoginCount,
+			&i.LoginStrikes,
+			&i.LoginBackoffUntil,
+			&i.LockedAt,
 			&i.WaStatus,
 		); err != nil {
 			return nil, err
@@ -199,8 +233,71 @@ func (q *Queries) ListUsersWithWAStatus(ctx context.Context) ([]ListUsersWithWAS
 	return items, nil
 }
 
+const recordLoginFailure = `-- name: RecordLoginFailure :one
+UPDATE users SET
+  failed_login_count = CASE
+    WHEN failed_login_count + 1 < $1::int THEN failed_login_count + 1
+    ELSE 0
+  END,
+  login_strikes = CASE
+    WHEN failed_login_count + 1 < $1::int THEN login_strikes
+    ELSE login_strikes + 1
+  END,
+  login_backoff_until = CASE
+    WHEN failed_login_count + 1 < $1::int THEN NULL
+    WHEN login_strikes + 1 >= $2::int THEN NULL
+    ELSE now() + $3::interval
+  END,
+  locked_at = CASE
+    WHEN failed_login_count + 1 >= $1::int AND login_strikes + 1 >= $2::int THEN now()
+    ELSE NULL
+  END
+WHERE id = $4
+  AND locked_at IS NULL
+  AND (login_backoff_until IS NULL OR login_backoff_until <= now())
+RETURNING login_backoff_until, locked_at
+`
+
+type RecordLoginFailureParams struct {
+	MaxFailures int32
+	MaxStrikes  int32
+	Backoff     pgtype.Interval
+	ID          int64
+}
+
+type RecordLoginFailureRow struct {
+	LoginBackoffUntil *time.Time
+	LockedAt          *time.Time
+}
+
+// Counts one wrong password. Updates only when the user is neither locked nor in
+// a backoff, so a parallel request that already started one yields no row.
+// Right-hand sides see the old row values.
+func (q *Queries) RecordLoginFailure(ctx context.Context, arg RecordLoginFailureParams) (RecordLoginFailureRow, error) {
+	row := q.db.QueryRow(ctx, recordLoginFailure,
+		arg.MaxFailures,
+		arg.MaxStrikes,
+		arg.Backoff,
+		arg.ID,
+	)
+	var i RecordLoginFailureRow
+	err := row.Scan(&i.LoginBackoffUntil, &i.LockedAt)
+	return i, err
+}
+
+const resetLoginFailures = `-- name: ResetLoginFailures :exec
+UPDATE users SET failed_login_count = 0, login_strikes = 0, login_backoff_until = NULL
+WHERE id = $1
+  AND (failed_login_count <> 0 OR login_strikes <> 0 OR login_backoff_until IS NOT NULL)
+`
+
+func (q *Queries) ResetLoginFailures(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, resetLoginFailures, id)
+	return err
+}
+
 const setUserDisabled = `-- name: SetUserDisabled :one
-UPDATE users SET disabled = $1 WHERE id = $2 RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at
+UPDATE users SET disabled = $1 WHERE id = $2 RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at
 `
 
 type SetUserDisabledParams struct {
@@ -219,6 +316,60 @@ func (q *Queries) SetUserDisabled(ctx context.Context, arg SetUserDisabledParams
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
+	)
+	return i, err
+}
+
+const unlockUser = `-- name: UnlockUser :one
+UPDATE users SET failed_login_count = 0, login_strikes = 0, login_backoff_until = NULL, locked_at = NULL
+WHERE id = $1
+RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at
+`
+
+func (q *Queries) UnlockUser(ctx context.Context, id int64) (User, error) {
+	row := q.db.QueryRow(ctx, unlockUser, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.PasswordHash,
+		&i.IsAdmin,
+		&i.Disabled,
+		&i.Timezone,
+		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
+	)
+	return i, err
+}
+
+const unlockUserByUsername = `-- name: UnlockUserByUsername :one
+UPDATE users SET failed_login_count = 0, login_strikes = 0, login_backoff_until = NULL, locked_at = NULL
+WHERE username = $1
+RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at
+`
+
+func (q *Queries) UnlockUserByUsername(ctx context.Context, username string) (User, error) {
+	row := q.db.QueryRow(ctx, unlockUserByUsername, username)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.PasswordHash,
+		&i.IsAdmin,
+		&i.Disabled,
+		&i.Timezone,
+		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 	)
 	return i, err
 }
@@ -241,7 +392,7 @@ func (q *Queries) UpdatePassword(ctx context.Context, arg UpdatePasswordParams) 
 }
 
 const updateUserTimezone = `-- name: UpdateUserTimezone :one
-UPDATE users SET timezone = $1 WHERE id = $2 RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at
+UPDATE users SET timezone = $1 WHERE id = $2 RETURNING id, username, password_hash, is_admin, disabled, timezone, created_at, failed_login_count, login_strikes, login_backoff_until, locked_at
 `
 
 type UpdateUserTimezoneParams struct {
@@ -260,6 +411,10 @@ func (q *Queries) UpdateUserTimezone(ctx context.Context, arg UpdateUserTimezone
 		&i.Disabled,
 		&i.Timezone,
 		&i.CreatedAt,
+		&i.FailedLoginCount,
+		&i.LoginStrikes,
+		&i.LoginBackoffUntil,
+		&i.LockedAt,
 	)
 	return i, err
 }

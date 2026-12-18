@@ -135,7 +135,7 @@ func newApp(t *testing.T) *app {
 	val, err := rpc.ValidationInterceptor()
 	require.NoError(t, err)
 	server := connect.NewServer(val, auth.NewInterceptor(store, "").ServerInterceptor())
-	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, nil))
+	s223v1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(q, store, nil, rpc.AuthOptions{}))
 	s223v1connect.RegisterWhatsAppServiceHandler(server, rpc.NewWhatsAppService(q, a.wa))
 	s223v1connect.RegisterGroupServiceHandler(server, rpc.NewGroupService(q))
 	ms := rpc.NewMessageService(pool, q, a.wa, a.kicks, senderKick{a.kicks})

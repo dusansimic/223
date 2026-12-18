@@ -351,13 +351,17 @@ type Target struct {
 }
 
 type User struct {
-	ID           int64
-	Username     string
-	PasswordHash string
-	IsAdmin      bool
-	Disabled     bool
-	Timezone     string
-	CreatedAt    time.Time
+	ID                int64
+	Username          string
+	PasswordHash      string
+	IsAdmin           bool
+	Disabled          bool
+	Timezone          string
+	CreatedAt         time.Time
+	FailedLoginCount  int32
+	LoginStrikes      int32
+	LoginBackoffUntil *time.Time
+	LockedAt          *time.Time
 }
 
 type WaAccount struct {

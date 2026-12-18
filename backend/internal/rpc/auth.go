@@ -2,10 +2,13 @@ package rpc
 
 import (
 	"context"
+	"fmt"
+	"math"
 	"strings"
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/dusansimic/223/backend/internal/auth"
 	"github.com/dusansimic/223/backend/internal/db/sqlc"
@@ -13,7 +16,27 @@ import (
 	"github.com/dusansimic/223/backend/internal/metrics"
 )
 
-const loginFailuresPerMinute = 5
+const (
+	loginFailuresPerMinute = 5
+	maxLoginFailures       = 3                // wrong passwords before a backoff
+	loginBackoff           = 60 * time.Second // wait after maxLoginFailures wrong passwords
+	maxLoginStrikes        = 2                // backoffs before the account is locked
+)
+
+var errAccountLocked = connect.NewError(connect.CodePermissionDenied,
+	"account locked after too many failed sign-in attempts; ask an administrator to unlock it")
+
+func backoffError(remaining time.Duration) error {
+	secs := max(int(math.Ceil(remaining.Seconds())), 1)
+	return connect.NewError(connect.CodeResourceExhausted,
+		fmt.Sprintf("too many failed sign-in attempts, try again in %d s", secs))
+}
+
+// AuthOptions tunes NewAuthService. Zero values select the defaults.
+type AuthOptions struct {
+	// FailuresPerMinute is the in-memory limit of failed logins per IP and per username.
+	FailuresPerMinute int
+}
 
 // AuthService implements s223.v1.AuthService.
 type AuthService struct {
@@ -22,13 +45,18 @@ type AuthService struct {
 	metrics *metrics.AuthMetrics
 	ipLim   *auth.Limiter
 	userLim *auth.Limiter
+	now     func() time.Time
 }
 
 // NewAuthService creates the service. m may be nil.
-func NewAuthService(q *sqlc.Queries, store *auth.Store, m *metrics.AuthMetrics) *AuthService {
+func NewAuthService(q *sqlc.Queries, store *auth.Store, m *metrics.AuthMetrics, opts AuthOptions) *AuthService {
+	perMinute := opts.FailuresPerMinute
+	if perMinute <= 0 {
+		perMinute = loginFailuresPerMinute
+	}
 	return &AuthService{
-		q: q, store: store, metrics: m,
-		ipLim: auth.NewLimiter(loginFailuresPerMinute), userLim: auth.NewLimiter(loginFailuresPerMinute),
+		q: q, store: store, metrics: m, now: time.Now,
+		ipLim: auth.NewLimiter(perMinute), userLim: auth.NewLimiter(perMinute),
 	}
 }
 
@@ -76,8 +104,38 @@ func (s *AuthService) Login(ctx context.Context, req *wv1.LoginRequest) (*wv1.Lo
 	if err != nil {
 		return nil, internalErr(err)
 	}
+	if u.LockedAt != nil {
+		s.observe(metrics.LoginLocked)
+		return nil, errAccountLocked
+	}
+	if now := s.now(); u.LoginBackoffUntil != nil && u.LoginBackoffUntil.After(now) {
+		s.observe(metrics.LoginBackoff)
+		return nil, backoffError(u.LoginBackoffUntil.Sub(now))
+	}
 	if !auth.VerifyPassword(req.GetPassword(), u.PasswordHash) {
-		return nil, fail()
+		failErr := fail()
+		res, err := s.q.RecordLoginFailure(ctx, sqlc.RecordLoginFailureParams{
+			MaxFailures: maxLoginFailures, MaxStrikes: maxLoginStrikes, ID: u.ID,
+			Backoff: pgtype.Interval{Microseconds: loginBackoff.Microseconds(), Valid: true},
+		})
+		switch {
+		case isNoRows(err):
+			// A parallel request already started a backoff or lock.
+			return nil, failErr
+		case err != nil:
+			return nil, internalErr(err)
+		case res.LockedAt != nil:
+			if s.metrics != nil {
+				s.metrics.Lockout()
+			}
+			return nil, errAccountLocked
+		case res.LoginBackoffUntil != nil:
+			return nil, backoffError(loginBackoff)
+		}
+		return nil, failErr
+	}
+	if err := s.q.ResetLoginFailures(ctx, u.ID); err != nil {
+		return nil, internalErr(err)
 	}
 	if u.Disabled {
 		s.observe(metrics.LoginDisabled)

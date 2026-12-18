@@ -73,7 +73,7 @@ func main() {
 	}
 }
 
-func usage() { fmt.Fprintln(os.Stderr, "usage: 223 serve|healthcheck|migrate|user") }
+func usage() { fmt.Fprintln(os.Stderr, "usage: 223 serve|healthcheck|migrate|user create|user unlock") }
 
 func newLogger() zerolog.Logger {
 	if os.Getenv("LOG_FORMAT") == "text" {
@@ -131,7 +131,7 @@ func serve(log zerolog.Logger) error {
 	if err != nil {
 		return err
 	}
-	authSvc := rpc.NewAuthService(q, store, m.Auth)
+	authSvc := rpc.NewAuthService(q, store, m.Auth, rpc.AuthOptions{})
 
 	// Background components run under bg; HTTP stops first, then bg, then the WA manager.
 	bg, cancelBg := context.WithCancel(ctx)
@@ -263,14 +263,27 @@ func acquireInstanceLock(ctx context.Context, pool *pgxpool.Pool) (*pgx.Conn, er
 	return conn, nil
 }
 
+const userUsage = "usage: 223 user create --username X [--admin]  (password from stdin)\n       223 user unlock --username X"
+
 func userCmd(args []string) error {
-	if len(args) == 0 || args[0] != "create" {
-		return errors.New("usage: 223 user create --username X [--admin]  (password from stdin)")
+	if len(args) == 0 {
+		return errors.New(userUsage)
 	}
+	switch args[0] {
+	case "create":
+		return userCreate(args[1:])
+	case "unlock":
+		return userUnlock(args[1:])
+	default:
+		return errors.New(userUsage)
+	}
+}
+
+func userCreate(args []string) error {
 	fs := flag.NewFlagSet("user create", flag.ContinueOnError)
 	username := fs.String("username", "", "username (lowercase letters, digits, _ . -)")
 	admin := fs.Bool("admin", false, "create an administrator")
-	if err := fs.Parse(args[1:]); err != nil {
+	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if !usernameRE.MatchString(*username) {
@@ -306,6 +319,48 @@ func userCmd(args []string) error {
 	}
 	fmt.Printf("created user %q (id %d, admin=%t)\n", u.Username, u.ID, u.IsAdmin)
 	return nil
+}
+
+func userUnlock(args []string) error {
+	fs := flag.NewFlagSet("user unlock", flag.ContinueOnError)
+	username := fs.String("username", "", "username to unlock")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *username == "" {
+		return errors.New("--username is required")
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	if cfg.DatabaseURL == "" {
+		return errors.New("DATABASE_URL is required")
+	}
+	ctx := context.Background()
+	pool, err := db.OpenPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	msg, err := unlockUser(ctx, sqlc.New(pool), *username)
+	if err != nil {
+		return err
+	}
+	fmt.Println(msg)
+	return nil
+}
+
+// unlockUser clears the lock and any backoff of a user and returns the message to print.
+func unlockUser(ctx context.Context, q *sqlc.Queries, username string) (string, error) {
+	u, err := q.UnlockUserByUsername(ctx, strings.ToLower(strings.TrimSpace(username)))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("user %q not found", username)
+	}
+	if err != nil {
+		return "", fmt.Errorf("unlock user: %w", err)
+	}
+	return fmt.Sprintf("unlocked user %q (id %d)", u.Username, u.ID), nil
 }
 
 func readPassword() (string, error) {

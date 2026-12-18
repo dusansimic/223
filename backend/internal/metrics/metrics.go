@@ -79,6 +79,8 @@ const (
 	LoginBadCredentials = "bad_credentials"
 	LoginRateLimited    = "rate_limited"
 	LoginDisabled       = "disabled"
+	LoginBackoff        = "backoff"
+	LoginLocked         = "locked"
 )
 
 var (
@@ -97,7 +99,7 @@ var (
 	pairingMethods = []string{PairingQR, PairingPhone}
 	pairingResults = []string{PairingSuccess, PairingTimeout, PairingCanceled, PairingError}
 	syncTriggers   = []string{SyncConnect, SyncManual, SyncEvent}
-	loginResults   = []string{LoginSuccess, LoginBadCredentials, LoginRateLimited, LoginDisabled}
+	loginResults   = []string{LoginSuccess, LoginBadCredentials, LoginRateLimited, LoginDisabled, LoginBackoff, LoginLocked}
 )
 
 // Metrics bundles the registry and all push-metric structs.
@@ -302,14 +304,18 @@ func (w *WAMetrics) GroupSync(trigger string, ok bool, d time.Duration) {
 
 // AuthMetrics instruments authentication.
 type AuthMetrics struct {
-	Logins *prometheus.CounterVec // result
+	Logins   *prometheus.CounterVec // result
+	Lockouts prometheus.Counter
 }
 
 func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 	a := &AuthMetrics{Logins: prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "s223_auth_logins_total", Help: "Login attempts by result.",
 	}, []string{"result"})}
-	reg.MustRegister(a.Logins)
+	a.Lockouts = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "s223_auth_lockouts_total", Help: "Accounts locked after too many failed logins.",
+	})
+	reg.MustRegister(a.Logins, a.Lockouts)
 	for _, r := range loginResults {
 		a.Logins.WithLabelValues(r)
 	}
@@ -318,3 +324,6 @@ func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 
 // Login counts a login attempt.
 func (a *AuthMetrics) Login(result string) { a.Logins.WithLabelValues(result).Inc() }
+
+// Lockout counts an account that was just locked.
+func (a *AuthMetrics) Lockout() { a.Lockouts.Inc() }

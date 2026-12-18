@@ -85,7 +85,8 @@ func TestPreinitSeries(t *testing.T) {
 	require.Equal(t, 23, testutil.CollectAndCount(m.Sender.Deliveries))
 	require.Equal(t, 7, testutil.CollectAndCount(m.WA.Events))
 	require.Equal(t, 8, testutil.CollectAndCount(m.WA.PairingTotal))
-	require.Equal(t, 4, testutil.CollectAndCount(m.Auth.Logins))
+	require.Equal(t, 6, testutil.CollectAndCount(m.Auth.Logins))
+	require.Equal(t, 1, testutil.CollectAndCount(m.Auth.Lockouts))
 }
 
 type fakeSource struct{}

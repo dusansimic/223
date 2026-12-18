@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { CreateUserDialog } from '@/components/admin/create-user-dialog'
 import { ResetPasswordDialog } from '@/components/admin/reset-password-dialog'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { StatusBadge } from '@/components/status-badge'
 import {
   AlertDialog,
@@ -37,6 +38,15 @@ export function UsersTable() {
   const users = useQuery(AdminService.method.listUsers, {})
   const [toggle, setToggle] = useState<AdminUser | null>(null)
   const [resetFor, setResetFor] = useState<AdminUser | null>(null)
+  const [unlockFor, setUnlockFor] = useState<AdminUser | null>(null)
+  const unlock = useMutation(AdminService.method.unlockUser, {
+    onSuccess: (res) => {
+      void invalidate(AdminService.method.listUsers)
+      toast.success(`Unlocked ${res.user?.username ?? 'user'}`)
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+    onSettled: () => setUnlockFor(null),
+  })
   const setDisabled = useMutation(AdminService.method.setUserDisabled, {
     onSuccess: () => {
       void invalidate(AdminService.method.listUsers)
@@ -70,7 +80,14 @@ export function UsersTable() {
           <TableBody>
             {users.data.users.map((u) => (
               <TableRow key={u.id}>
-                <TableCell className="font-medium">{u.username}</TableCell>
+                <TableCell className="font-medium">
+                  {u.username}
+                  {u.locked && (
+                    <Badge variant="destructive" className="ml-2">
+                      locked
+                    </Badge>
+                  )}
+                </TableCell>
                 <TableCell>{u.isAdmin && <Badge variant="secondary">admin</Badge>}</TableCell>
                 <TableCell>
                   <Switch
@@ -84,7 +101,12 @@ export function UsersTable() {
                   <StatusBadge status={u.waStatus} />
                 </TableCell>
                 <TableCell>{formatDateTime(u.createdAt, me?.timezone)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="space-x-2 text-right">
+                  {u.locked && (
+                    <Button size="sm" variant="outline" onClick={() => setUnlockFor(u)}>
+                      Unlock
+                    </Button>
+                  )}
                   <Button size="sm" variant="outline" onClick={() => setResetFor(u)}>
                     Reset password
                   </Button>
@@ -119,6 +141,15 @@ export function UsersTable() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ConfirmDialog
+        open={unlockFor !== null}
+        onOpenChange={(o) => !o && setUnlockFor(null)}
+        title={`Unlock ${unlockFor?.username}?`}
+        description="The failed sign-in counter is cleared and the user can sign in again."
+        confirmLabel="Unlock"
+        onConfirm={() => unlockFor && unlock.mutate({ userId: unlockFor.id })}
+      />
 
       <ResetPasswordDialog user={resetFor} onClose={() => setResetFor(null)} />
     </div>

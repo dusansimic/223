@@ -12,8 +12,19 @@ Multi-user web service for scheduling WhatsApp group messages. Each user links t
 - Schedules per group: once, daily, weekly, monthly (last day supported), several times per day, start/end dates, per-schedule timezone, preview of the next runs.
 - Upcoming agenda, delivery history with filters, retry and cancel, error details, "send now".
 - Retries with backoff, a missed-window grace period, randomised gap between sends.
-- Sessions stored in Postgres (no JWT), admin user management, login rate limiting.
+- Sessions stored in Postgres (no JWT), admin user management, login rate limiting, login backoff and account lockout.
 - Prometheus metrics and alert rules.
+
+## Account lockout
+
+The server counts consecutive wrong passwords per user in Postgres:
+
+- After 3 wrong passwords the user must wait 60 seconds. Attempts during the wait are refused (even with the right password) and do not count.
+- After the wait, 3 more wrong passwords lock the account.
+- A successful login before the lock resets the counters.
+- A locked account stays locked until someone unlocks it. Use the CLI (works even if every admin is locked): `223 user unlock --username alice` (in Docker: `docker compose exec app /223 user unlock --username alice`). An admin can also press Unlock in the admin users table.
+
+Trade-off: the backoff and lock replies exist only for real usernames, so they show that a username exists. Unknown usernames only meet the in-memory rate limiter. Usernames are not secret in this app (admins create them, the user base is small).
 
 ## Risks (read before using)
 
@@ -138,6 +149,7 @@ cd deploy
 cp .env.example .env     # edit: S223_TAG, APP_HOST, TRAEFIK_*, TRUSTED_PROXIES, POSTGRES_PASSWORD, ...
 docker compose pull && docker compose up -d
 docker compose exec app /223 user create --username alice --admin   # first user
+docker compose exec app /223 user unlock --username alice           # unlock a locked account
 ```
 
 The first push to GHCR creates a private package. Make it public in the package settings for unauthenticated pulls, or run `docker login ghcr.io` on the host. To upgrade, `docker compose pull && docker compose up -d`; to pin a version set `S223_TAG=1.2.3`.
@@ -214,7 +226,7 @@ Stable tags (`vX.Y.Z`) also move `stable`. Prerelease tags such as `v1.2.0-rc.1`
 
 ## Metrics
 
-Prometheus metrics (prefix `s223_`) are served on `METRICS_ADDR` (`/metrics`) from a dedicated registry. Highlights: `s223_deliveries_total{result,reason}`, `s223_send_duration_seconds`, `s223_delivery_lag_seconds`, `s223_delivery_queue{status}`, `s223_delivery_oldest_due_age_seconds`, planner run counters and a last-success timestamp (dead-man switch), `s223_wa_accounts{status}`, `s223_wa_events_total`, RPC request/duration/stream metrics, login results, DB pool stats and domain gauges. Labels are bounded: no user, account, group or message identifiers and no raw error text. Metric definitions live in `backend/internal/metrics`, the failure `reason` classification in `backend/internal/sender/classify.go`, and alert rules in `deploy/prometheus/alerts.yml`.
+Prometheus metrics (prefix `s223_`) are served on `METRICS_ADDR` (`/metrics`) from a dedicated registry. Highlights: `s223_deliveries_total{result,reason}`, `s223_send_duration_seconds`, `s223_delivery_lag_seconds`, `s223_delivery_queue{status}`, `s223_delivery_oldest_due_age_seconds`, planner run counters and a last-success timestamp (dead-man switch), `s223_wa_accounts{status}`, `s223_wa_events_total`, RPC request/duration/stream metrics, login results, `s223_auth_lockouts_total` (alert `LoginLockout`), DB pool stats and domain gauges. Labels are bounded: no user, account, group or message identifiers and no raw error text. Metric definitions live in `backend/internal/metrics`, the failure `reason` classification in `backend/internal/sender/classify.go`, and alert rules in `deploy/prometheus/alerts.yml`.
 
 ## Project layout
 

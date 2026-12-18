@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file s223/v1/admin.proto.
  */
 export const file_s223_v1_admin: GenFile = /*@__PURE__*/
-  fileDesc("ChNzMjIzL3YxL2FkbWluLnByb3RvEgdzMjIzLnYxIroBCglBZG1pblVzZXISCgoCaWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIaXNfYWRtaW4YAyABKAgSEAoIdGltZXpvbmUYBCABKAkSEAoIZGlzYWJsZWQYBSABKAgSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoJd2Ffc3RhdHVzGAcgASgOMhYuczIyMy52MS5BY2NvdW50U3RhdHVzIu8BCgxBZG1pblNlc3Npb24SCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIuCgpjcmVhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnVzZXJfYWdlbnQYByABKAkSCgoCaXAYCCABKAkiEgoQTGlzdFVzZXJzUmVxdWVzdCI2ChFMaXN0VXNlcnNSZXNwb25zZRIhCgV1c2VycxgBIAMoCzISLnMyMjMudjEuQWRtaW5Vc2VyInAKEUNyZWF0ZVVzZXJSZXF1ZXN0EisKCHVzZXJuYW1lGAEgASgJQhm6SBZyFBADGEAyDl5bYS16MC05Xy4tXSskEhwKCHBhc3N3b3JkGAIgASgJQgq6SAdyBRAKGIACEhAKCGlzX2FkbWluGAMgASgIIjYKEkNyZWF0ZVVzZXJSZXNwb25zZRIgCgR1c2VyGAEgASgLMhIuczIyMy52MS5BZG1pblVzZXIiRAoWU2V0VXNlckRpc2FibGVkUmVxdWVzdBIYCgd1c2VyX2lkGAEgASgJQge6SARyAhABEhAKCGRpc2FibGVkGAIgASgIIjsKF1NldFVzZXJEaXNhYmxlZFJlc3BvbnNlEiAKBHVzZXIYASABKAsyEi5zMjIzLnYxLkFkbWluVXNlciJSChRSZXNldFBhc3N3b3JkUmVxdWVzdBIYCgd1c2VyX2lkGAEgASgJQge6SARyAhABEiAKDG5ld19wYXNzd29yZBgCIAEoCUIKukgHcgUQChiAAiIXChVSZXNldFBhc3N3b3JkUmVzcG9uc2UiQAoTTGlzdFNlc3Npb25zUmVxdWVzdBIdCgd1c2VyX2lkGAEgASgJQge6SARyAhABSACIAQFCCgoIX3VzZXJfaWQiPwoUTGlzdFNlc3Npb25zUmVzcG9uc2USJwoIc2Vzc2lvbnMYASADKAsyFS5zMjIzLnYxLkFkbWluU2Vzc2lvbiIuChRSZXZva2VTZXNzaW9uUmVxdWVzdBIWCgJpZBgBIAEoCUIKukgHcgUQARiAASIXChVSZXZva2VTZXNzaW9uUmVzcG9uc2UiNAoYUmV2b2tlQWxsU2Vzc2lvbnNSZXF1ZXN0EhgKB3VzZXJfaWQYASABKAlCB7pIBHICEAEiKgoZUmV2b2tlQWxsU2Vzc2lvbnNSZXNwb25zZRINCgVjb3VudBgBIAEoBTK4BAoMQWRtaW5TZXJ2aWNlEkIKCUxpc3RVc2VycxIZLnMyMjMudjEuTGlzdFVzZXJzUmVxdWVzdBoaLnMyMjMudjEuTGlzdFVzZXJzUmVzcG9uc2USRQoKQ3JlYXRlVXNlchIaLnMyMjMudjEuQ3JlYXRlVXNlclJlcXVlc3QaGy5zMjIzLnYxLkNyZWF0ZVVzZXJSZXNwb25zZRJUCg9TZXRVc2VyRGlzYWJsZWQSHy5zMjIzLnYxLlNldFVzZXJEaXNhYmxlZFJlcXVlc3QaIC5zMjIzLnYxLlNldFVzZXJEaXNhYmxlZFJlc3BvbnNlEk4KDVJlc2V0UGFzc3dvcmQSHS5zMjIzLnYxLlJlc2V0UGFzc3dvcmRSZXF1ZXN0Gh4uczIyMy52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2USSwoMTGlzdFNlc3Npb25zEhwuczIyMy52MS5MaXN0U2Vzc2lvbnNSZXF1ZXN0Gh0uczIyMy52MS5MaXN0U2Vzc2lvbnNSZXNwb25zZRJOCg1SZXZva2VTZXNzaW9uEh0uczIyMy52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBoeLnMyMjMudjEuUmV2b2tlU2Vzc2lvblJlc3BvbnNlEloKEVJldm9rZUFsbFNlc3Npb25zEiEuczIyMy52MS5SZXZva2VBbGxTZXNzaW9uc1JlcXVlc3QaIi5zMjIzLnYxLlJldm9rZUFsbFNlc3Npb25zUmVzcG9uc2VClQEKC2NvbS5zMjIzLnYxQgpBZG1pblByb3RvUAFaPWdpdGh1Yi5jb20vZHVzYW5zaW1pYy8yMjMvYmFja2VuZC9pbnRlcm5hbC9nZW4vczIyMy92MTtzMjIzdjGiAgNTWFiqAgdTMjIzLlYxygIHUzIyM1xWMeICE1MyMjNcVjFcR1BCTWV0YWRhdGHqAghTMjIzOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_s223_v1_whatsapp]);
+  fileDesc("ChNzMjIzL3YxL2FkbWluLnByb3RvEgdzMjIzLnYxIvkBCglBZG1pblVzZXISCgoCaWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSEAoIaXNfYWRtaW4YAyABKAgSEAoIdGltZXpvbmUYBCABKAkSEAoIZGlzYWJsZWQYBSABKAgSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoJd2Ffc3RhdHVzGAcgASgOMhYuczIyMy52MS5BY2NvdW50U3RhdHVzEg4KBmxvY2tlZBgIIAEoCBItCglsb2NrZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIu8BCgxBZG1pblNlc3Npb24SCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIuCgpjcmVhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnVzZXJfYWdlbnQYByABKAkSCgoCaXAYCCABKAkiEgoQTGlzdFVzZXJzUmVxdWVzdCI2ChFMaXN0VXNlcnNSZXNwb25zZRIhCgV1c2VycxgBIAMoCzISLnMyMjMudjEuQWRtaW5Vc2VyInAKEUNyZWF0ZVVzZXJSZXF1ZXN0EisKCHVzZXJuYW1lGAEgASgJQhm6SBZyFBADGEAyDl5bYS16MC05Xy4tXSskEhwKCHBhc3N3b3JkGAIgASgJQgq6SAdyBRAKGIACEhAKCGlzX2FkbWluGAMgASgIIjYKEkNyZWF0ZVVzZXJSZXNwb25zZRIgCgR1c2VyGAEgASgLMhIuczIyMy52MS5BZG1pblVzZXIiRAoWU2V0VXNlckRpc2FibGVkUmVxdWVzdBIYCgd1c2VyX2lkGAEgASgJQge6SARyAhABEhAKCGRpc2FibGVkGAIgASgIIjsKF1NldFVzZXJEaXNhYmxlZFJlc3BvbnNlEiAKBHVzZXIYASABKAsyEi5zMjIzLnYxLkFkbWluVXNlciItChFVbmxvY2tVc2VyUmVxdWVzdBIYCgd1c2VyX2lkGAEgASgJQge6SARyAhABIjYKElVubG9ja1VzZXJSZXNwb25zZRIgCgR1c2VyGAEgASgLMhIuczIyMy52MS5BZG1pblVzZXIiUgoUUmVzZXRQYXNzd29yZFJlcXVlc3QSGAoHdXNlcl9pZBgBIAEoCUIHukgEcgIQARIgCgxuZXdfcGFzc3dvcmQYAiABKAlCCrpIB3IFEAoYgAIiFwoVUmVzZXRQYXNzd29yZFJlc3BvbnNlIkAKE0xpc3RTZXNzaW9uc1JlcXVlc3QSHQoHdXNlcl9pZBgBIAEoCUIHukgEcgIQAUgAiAEBQgoKCF91c2VyX2lkIj8KFExpc3RTZXNzaW9uc1Jlc3BvbnNlEicKCHNlc3Npb25zGAEgAygLMhUuczIyMy52MS5BZG1pblNlc3Npb24iLgoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSFgoCaWQYASABKAlCCrpIB3IFEAEYgAEiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlIjQKGFJldm9rZUFsbFNlc3Npb25zUmVxdWVzdBIYCgd1c2VyX2lkGAEgASgJQge6SARyAhABIioKGVJldm9rZUFsbFNlc3Npb25zUmVzcG9uc2USDQoFY291bnQYASABKAUy/wQKDEFkbWluU2VydmljZRJCCglMaXN0VXNlcnMSGS5zMjIzLnYxLkxpc3RVc2Vyc1JlcXVlc3QaGi5zMjIzLnYxLkxpc3RVc2Vyc1Jlc3BvbnNlEkUKCkNyZWF0ZVVzZXISGi5zMjIzLnYxLkNyZWF0ZVVzZXJSZXF1ZXN0GhsuczIyMy52MS5DcmVhdGVVc2VyUmVzcG9uc2USVAoPU2V0VXNlckRpc2FibGVkEh8uczIyMy52MS5TZXRVc2VyRGlzYWJsZWRSZXF1ZXN0GiAuczIyMy52MS5TZXRVc2VyRGlzYWJsZWRSZXNwb25zZRJFCgpVbmxvY2tVc2VyEhouczIyMy52MS5VbmxvY2tVc2VyUmVxdWVzdBobLnMyMjMudjEuVW5sb2NrVXNlclJlc3BvbnNlEk4KDVJlc2V0UGFzc3dvcmQSHS5zMjIzLnYxLlJlc2V0UGFzc3dvcmRSZXF1ZXN0Gh4uczIyMy52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2USSwoMTGlzdFNlc3Npb25zEhwuczIyMy52MS5MaXN0U2Vzc2lvbnNSZXF1ZXN0Gh0uczIyMy52MS5MaXN0U2Vzc2lvbnNSZXNwb25zZRJOCg1SZXZva2VTZXNzaW9uEh0uczIyMy52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBoeLnMyMjMudjEuUmV2b2tlU2Vzc2lvblJlc3BvbnNlEloKEVJldm9rZUFsbFNlc3Npb25zEiEuczIyMy52MS5SZXZva2VBbGxTZXNzaW9uc1JlcXVlc3QaIi5zMjIzLnYxLlJldm9rZUFsbFNlc3Npb25zUmVzcG9uc2VClQEKC2NvbS5zMjIzLnYxQgpBZG1pblByb3RvUAFaPWdpdGh1Yi5jb20vZHVzYW5zaW1pYy8yMjMvYmFja2VuZC9pbnRlcm5hbC9nZW4vczIyMy92MTtzMjIzdjGiAgNTWFiqAgdTMjIzLlYxygIHUzIyM1xWMeICE1MyMjNcVjFcR1BCTWV0YWRhdGHqAghTMjIzOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_s223_v1_whatsapp]);
 
 /**
  * @generated from message s223.v1.AdminUser
@@ -55,6 +55,16 @@ export type AdminUser = Message<"s223.v1.AdminUser"> & {
    * @generated from field: s223.v1.AccountStatus wa_status = 7;
    */
   waStatus: AccountStatus;
+
+  /**
+   * @generated from field: bool locked = 8;
+   */
+  locked: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp locked_at = 9;
+   */
+  lockedAt?: Timestamp | undefined;
 };
 
 /**
@@ -230,6 +240,40 @@ export const SetUserDisabledResponseSchema: GenMessage<SetUserDisabledResponse> 
   messageDesc(file_s223_v1_admin, 7);
 
 /**
+ * @generated from message s223.v1.UnlockUserRequest
+ */
+export type UnlockUserRequest = Message<"s223.v1.UnlockUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message s223.v1.UnlockUserRequest.
+ * Use `create(UnlockUserRequestSchema)` to create a new message.
+ */
+export const UnlockUserRequestSchema: GenMessage<UnlockUserRequest> = /*@__PURE__*/
+  messageDesc(file_s223_v1_admin, 8);
+
+/**
+ * @generated from message s223.v1.UnlockUserResponse
+ */
+export type UnlockUserResponse = Message<"s223.v1.UnlockUserResponse"> & {
+  /**
+   * @generated from field: s223.v1.AdminUser user = 1;
+   */
+  user?: AdminUser | undefined;
+};
+
+/**
+ * Describes the message s223.v1.UnlockUserResponse.
+ * Use `create(UnlockUserResponseSchema)` to create a new message.
+ */
+export const UnlockUserResponseSchema: GenMessage<UnlockUserResponse> = /*@__PURE__*/
+  messageDesc(file_s223_v1_admin, 9);
+
+/**
  * @generated from message s223.v1.ResetPasswordRequest
  */
 export type ResetPasswordRequest = Message<"s223.v1.ResetPasswordRequest"> & {
@@ -249,7 +293,7 @@ export type ResetPasswordRequest = Message<"s223.v1.ResetPasswordRequest"> & {
  * Use `create(ResetPasswordRequestSchema)` to create a new message.
  */
 export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 8);
+  messageDesc(file_s223_v1_admin, 10);
 
 /**
  * @generated from message s223.v1.ResetPasswordResponse
@@ -262,7 +306,7 @@ export type ResetPasswordResponse = Message<"s223.v1.ResetPasswordResponse"> & {
  * Use `create(ResetPasswordResponseSchema)` to create a new message.
  */
 export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 9);
+  messageDesc(file_s223_v1_admin, 11);
 
 /**
  * @generated from message s223.v1.ListSessionsRequest
@@ -281,7 +325,7 @@ export type ListSessionsRequest = Message<"s223.v1.ListSessionsRequest"> & {
  * Use `create(ListSessionsRequestSchema)` to create a new message.
  */
 export const ListSessionsRequestSchema: GenMessage<ListSessionsRequest> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 10);
+  messageDesc(file_s223_v1_admin, 12);
 
 /**
  * @generated from message s223.v1.ListSessionsResponse
@@ -298,7 +342,7 @@ export type ListSessionsResponse = Message<"s223.v1.ListSessionsResponse"> & {
  * Use `create(ListSessionsResponseSchema)` to create a new message.
  */
 export const ListSessionsResponseSchema: GenMessage<ListSessionsResponse> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 11);
+  messageDesc(file_s223_v1_admin, 13);
 
 /**
  * @generated from message s223.v1.RevokeSessionRequest
@@ -315,7 +359,7 @@ export type RevokeSessionRequest = Message<"s223.v1.RevokeSessionRequest"> & {
  * Use `create(RevokeSessionRequestSchema)` to create a new message.
  */
 export const RevokeSessionRequestSchema: GenMessage<RevokeSessionRequest> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 12);
+  messageDesc(file_s223_v1_admin, 14);
 
 /**
  * @generated from message s223.v1.RevokeSessionResponse
@@ -328,7 +372,7 @@ export type RevokeSessionResponse = Message<"s223.v1.RevokeSessionResponse"> & {
  * Use `create(RevokeSessionResponseSchema)` to create a new message.
  */
 export const RevokeSessionResponseSchema: GenMessage<RevokeSessionResponse> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 13);
+  messageDesc(file_s223_v1_admin, 15);
 
 /**
  * @generated from message s223.v1.RevokeAllSessionsRequest
@@ -345,7 +389,7 @@ export type RevokeAllSessionsRequest = Message<"s223.v1.RevokeAllSessionsRequest
  * Use `create(RevokeAllSessionsRequestSchema)` to create a new message.
  */
 export const RevokeAllSessionsRequestSchema: GenMessage<RevokeAllSessionsRequest> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 14);
+  messageDesc(file_s223_v1_admin, 16);
 
 /**
  * @generated from message s223.v1.RevokeAllSessionsResponse
@@ -362,7 +406,7 @@ export type RevokeAllSessionsResponse = Message<"s223.v1.RevokeAllSessionsRespon
  * Use `create(RevokeAllSessionsResponseSchema)` to create a new message.
  */
 export const RevokeAllSessionsResponseSchema: GenMessage<RevokeAllSessionsResponse> = /*@__PURE__*/
-  messageDesc(file_s223_v1_admin, 15);
+  messageDesc(file_s223_v1_admin, 17);
 
 /**
  * Admin only.
@@ -393,6 +437,14 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof SetUserDisabledRequestSchema;
     output: typeof SetUserDisabledResponseSchema;
+  },
+  /**
+   * @generated from rpc s223.v1.AdminService.UnlockUser
+   */
+  unlockUser: {
+    methodKind: "unary";
+    input: typeof UnlockUserRequestSchema;
+    output: typeof UnlockUserResponseSchema;
   },
   /**
    * @generated from rpc s223.v1.AdminService.ResetPassword
