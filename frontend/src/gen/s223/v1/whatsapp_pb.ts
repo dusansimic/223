@@ -450,7 +450,7 @@ export const WhatsAppService: GenService<{
     output: typeof StartPairingResponseSchema;
   },
   /**
-   * Streams a single phone-link code, then the outcome.
+   * Streams a phone-link code (and a new one each time the phone asks for a refresh), then the outcome.
    *
    * @generated from rpc s223.v1.WhatsAppService.StartPhonePairing
    */

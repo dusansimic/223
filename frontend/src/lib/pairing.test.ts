@@ -58,6 +58,15 @@ test('phone code, success, timeout, error events', () => {
   ).toEqual({ phase: 'error', message: 'boom' })
 })
 
+test('second phone code replaces the previous code', () => {
+  expect(
+    pairingReducer(
+      { phase: 'code', code: 'A' },
+      { type: 'event', event: ev({ event: { case: 'phoneCode', value: { code: 'B' } } }) },
+    ),
+  ).toEqual({ phase: 'code', code: 'B' })
+})
+
 test('heartbeat keeps state', () => {
   const s: PairingState = { phase: 'qr', code: 'A', timeoutSeconds: 60 }
   expect(
