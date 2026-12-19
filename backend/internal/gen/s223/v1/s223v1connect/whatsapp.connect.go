@@ -81,7 +81,7 @@ type WhatsAppServiceClient interface {
 	GetAccount(context.Context, *v1.GetAccountRequest) (*v1.GetAccountResponse, error)
 	// Streams QR codes until the device is linked, times out or fails.
 	StartPairing(context.Context, *v1.StartPairingRequest) (WhatsAppServiceStartPairingClientStream, error)
-	// Streams a single phone-link code, then the outcome.
+	// Streams a phone-link code (and a new one each time the phone asks for a refresh), then the outcome.
 	StartPhonePairing(context.Context, *v1.StartPhonePairingRequest) (WhatsAppServiceStartPhonePairingClientStream, error)
 	Unlink(context.Context, *v1.UnlinkRequest) (*v1.UnlinkResponse, error)
 	SyncGroups(context.Context, *v1.SyncGroupsRequest) (*v1.SyncGroupsResponse, error)
@@ -140,7 +140,7 @@ type WhatsAppServiceHandler interface {
 	GetAccount(context.Context, *v1.GetAccountRequest) (*v1.GetAccountResponse, error)
 	// Streams QR codes until the device is linked, times out or fails.
 	StartPairing(context.Context, *v1.StartPairingRequest, WhatsAppServiceStartPairingServerStream) error
-	// Streams a single phone-link code, then the outcome.
+	// Streams a phone-link code (and a new one each time the phone asks for a refresh), then the outcome.
 	StartPhonePairing(context.Context, *v1.StartPhonePairingRequest, WhatsAppServiceStartPhonePairingServerStream) error
 	Unlink(context.Context, *v1.UnlinkRequest) (*v1.UnlinkResponse, error)
 	SyncGroups(context.Context, *v1.SyncGroupsRequest) (*v1.SyncGroupsResponse, error)

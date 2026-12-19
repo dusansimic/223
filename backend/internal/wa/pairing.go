@@ -90,10 +90,17 @@ func (m *Manager) startPairing(ctx context.Context, userID int64, phone string) 
 
 	cli := m.newClient(m.container.NewDevice())
 	paired := make(chan *events.PairSuccess, 1)
+	refresh := make(chan *events.PairCodeRefresh, 1)
 	hid := cli.AddEventHandler(func(evt any) {
-		if ps, ok := evt.(*events.PairSuccess); ok {
+		switch e := evt.(type) {
+		case *events.PairSuccess:
 			select {
-			case paired <- ps:
+			case paired <- e:
+			default:
+			}
+		case *events.PairCodeRefresh:
+			select {
+			case refresh <- e:
 			default:
 			}
 		}
@@ -116,7 +123,7 @@ func (m *Manager) startPairing(ctx context.Context, userID int64, phone string) 
 	go func() {
 		defer m.endPairing(userID)
 		defer close(out)
-		result, last := m.runPairing(ctx, a, cli, qrCh, paired, phone, out)
+		result, last := m.runPairing(ctx, a, cli, qrCh, paired, refresh, phone, out)
 		if m.m != nil {
 			m.m.Pairing(method, result)
 		}
@@ -148,7 +155,7 @@ func emit(ctx context.Context, out chan<- PairingEvent, ev PairingEvent) bool {
 // runPairing drives the pairing session, returning the metric result and an
 // optional terminal event to emit after cleanup.
 func (m *Manager) runPairing(ctx context.Context, a *account, cli *whatsmeow.Client, qrCh <-chan whatsmeow.QRChannelItem,
-	paired <-chan *events.PairSuccess, phone string, out chan<- PairingEvent,
+	paired <-chan *events.PairSuccess, refresh <-chan *events.PairCodeRefresh, phone string, out chan<- PairingEvent,
 ) (string, *PairingEvent) {
 	fail := func(msg string) (string, *PairingEvent) {
 		return metrics.PairingError, &PairingEvent{Type: PairingError, Err: msg}
@@ -156,6 +163,18 @@ func (m *Manager) runPairing(ctx context.Context, a *account, cli *whatsmeow.Cli
 	hb := time.NewTicker(heartbeatInterval)
 	defer hb.Stop()
 	phoneDone := phone == ""
+	// pairPhone requests a phone-link code and emits it. show controls the
+	// push notification on the phone (only for the first code).
+	pairPhone := func(show bool) (string, *PairingEvent) {
+		code, err := cli.PairPhone(ctx, phone, show, whatsmeow.PairClientChrome, "Chrome (Linux)")
+		if err != nil {
+			return fail("pair phone: " + err.Error())
+		}
+		if !emit(ctx, out, PairingEvent{Type: PairingPhoneCode, Code: code}) {
+			return metrics.PairingCanceled, nil
+		}
+		return "", nil
+	}
 	for {
 		select {
 		case <-ctx.Done():
@@ -166,6 +185,17 @@ func (m *Manager) runPairing(ctx context.Context, a *account, cli *whatsmeow.Cli
 			}
 		case ps := <-paired:
 			return m.finishPairing(ctx, a, cli, ps, out)
+		case r := <-refresh:
+			// Only phone-code pairing has a code to refresh; QR codes rotate by themselves.
+			if phone == "" {
+				continue
+			}
+			if r.ForceManualRefresh {
+				return fail("pairing code expired, request a new code")
+			}
+			if res, ev := pairPhone(false); res != "" {
+				return res, ev
+			}
 		case item, ok := <-qrCh:
 			if !ok {
 				select {
@@ -181,12 +211,8 @@ func (m *Manager) runPairing(ctx context.Context, a *account, cli *whatsmeow.Cli
 			case whatsmeow.QRChannelEventCode:
 				if !phoneDone {
 					phoneDone = true
-					code, err := cli.PairPhone(ctx, phone, true, whatsmeow.PairClientChrome, "Chrome (Linux)")
-					if err != nil {
-						return fail("pair phone: " + err.Error())
-					}
-					if !emit(ctx, out, PairingEvent{Type: PairingPhoneCode, Code: code}) {
-						return metrics.PairingCanceled, nil
+					if res, ev := pairPhone(true); res != "" {
+						return res, ev
 					}
 				} else if phone == "" {
 					if !emit(ctx, out, PairingEvent{Type: PairingQR, Code: item.Code, Timeout: item.Timeout}) {
